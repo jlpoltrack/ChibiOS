@@ -518,6 +518,15 @@
 #endif
 
 /**
+ * @name    CPU clock under the names used by other STM32 platforms
+ * @note    STM32_CORE_CK is the SysTick clock for the ST driver.
+ * @{
+ */
+#define STM32_SYS_CK                STM32_CPUCLK
+#define STM32_CORE_CK               STM32_CPUCLK
+/** @} */
+
+/**
  * @brief   Buses clock frequency (sys_bus_ck).
  */
 #if STM32_SYSSW == STM32_SYSSW_HSI
