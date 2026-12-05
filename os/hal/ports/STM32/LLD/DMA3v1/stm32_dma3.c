@@ -41,6 +41,7 @@
 
 #if defined(GPDMA1_Channel0)
 /* DMA3 is named GPDMA in this device.*/
+#define STM32_DMA31                     GPDMA1
 #define STM32_DMA31_CH0                 GPDMA1_Channel0
 #define STM32_DMA31_CH1                 GPDMA1_Channel1
 #define STM32_DMA31_CH2                 GPDMA1_Channel2
@@ -49,6 +50,38 @@
 #define STM32_DMA31_CH5                 GPDMA1_Channel5
 #define STM32_DMA31_CH6                 GPDMA1_Channel6
 #define STM32_DMA31_CH7                 GPDMA1_Channel7
+#define STM32_DMA31_CH8                 GPDMA1_Channel8
+#define STM32_DMA31_CH9                 GPDMA1_Channel9
+#define STM32_DMA31_CH10                GPDMA1_Channel10
+#define STM32_DMA31_CH11                GPDMA1_Channel11
+#define STM32_DMA31_CH12                GPDMA1_Channel12
+#define STM32_DMA31_CH13                GPDMA1_Channel13
+#define STM32_DMA31_CH14                GPDMA1_Channel14
+#define STM32_DMA31_CH15                GPDMA1_Channel15
+
+#if defined(HPDMA1_Channel0) && !defined(GPDMA2_Channel0)
+/* The second unit is HPDMA1 in this device, its channels have a CID.*/
+#define STM32_DMA32_HAS_CID
+#define STM32_DMA32                     HPDMA1
+#define STM32_DMA32_CH0                 HPDMA1_Channel0
+#define STM32_DMA32_CH1                 HPDMA1_Channel1
+#define STM32_DMA32_CH2                 HPDMA1_Channel2
+#define STM32_DMA32_CH3                 HPDMA1_Channel3
+#define STM32_DMA32_CH4                 HPDMA1_Channel4
+#define STM32_DMA32_CH5                 HPDMA1_Channel5
+#define STM32_DMA32_CH6                 HPDMA1_Channel6
+#define STM32_DMA32_CH7                 HPDMA1_Channel7
+#define STM32_DMA32_CH8                 HPDMA1_Channel8
+#define STM32_DMA32_CH9                 HPDMA1_Channel9
+#define STM32_DMA32_CH10                HPDMA1_Channel10
+#define STM32_DMA32_CH11                HPDMA1_Channel11
+#define STM32_DMA32_CH12                HPDMA1_Channel12
+#define STM32_DMA32_CH13                HPDMA1_Channel13
+#define STM32_DMA32_CH14                HPDMA1_Channel14
+#define STM32_DMA32_CH15                HPDMA1_Channel15
+
+#else
+#define STM32_DMA32                     GPDMA2
 #define STM32_DMA32_CH0                 GPDMA2_Channel0
 #define STM32_DMA32_CH1                 GPDMA2_Channel1
 #define STM32_DMA32_CH2                 GPDMA2_Channel2
@@ -57,10 +90,24 @@
 #define STM32_DMA32_CH5                 GPDMA2_Channel5
 #define STM32_DMA32_CH6                 GPDMA2_Channel6
 #define STM32_DMA32_CH7                 GPDMA2_Channel7
+#define STM32_DMA32_CH8                 GPDMA2_Channel8
+#define STM32_DMA32_CH9                 GPDMA2_Channel9
+#define STM32_DMA32_CH10                GPDMA2_Channel10
+#define STM32_DMA32_CH11                GPDMA2_Channel11
+#define STM32_DMA32_CH12                GPDMA2_Channel12
+#define STM32_DMA32_CH13                GPDMA2_Channel13
+#define STM32_DMA32_CH14                GPDMA2_Channel14
+#define STM32_DMA32_CH15                GPDMA2_Channel15
+#endif
 
 #else
 #error "DMA3 definitions not found or not recognized"
 #endif
+
+/**
+ * @brief   CID driven by secure channels, it is the CPU one.
+ */
+#define STM32_DMA3_SECURE_CID           1U
 
 /*===========================================================================*/
 /* Driver exported variables.                                                */
@@ -98,6 +145,30 @@ const stm32_dma3_channel_t __stm32_dma3_channels[STM32_DMA3_NUM_CHANNELS] = {
 #if STM32_DMA31_NUM_CHANNELS > 7
   {STM32_DMA31_CH7, STM32_DMA31_CH7_NUMBER},
 #endif
+#if STM32_DMA31_NUM_CHANNELS > 8
+  {STM32_DMA31_CH8, STM32_DMA31_CH8_NUMBER},
+#endif
+#if STM32_DMA31_NUM_CHANNELS > 9
+  {STM32_DMA31_CH9, STM32_DMA31_CH9_NUMBER},
+#endif
+#if STM32_DMA31_NUM_CHANNELS > 10
+  {STM32_DMA31_CH10, STM32_DMA31_CH10_NUMBER},
+#endif
+#if STM32_DMA31_NUM_CHANNELS > 11
+  {STM32_DMA31_CH11, STM32_DMA31_CH11_NUMBER},
+#endif
+#if STM32_DMA31_NUM_CHANNELS > 12
+  {STM32_DMA31_CH12, STM32_DMA31_CH12_NUMBER},
+#endif
+#if STM32_DMA31_NUM_CHANNELS > 13
+  {STM32_DMA31_CH13, STM32_DMA31_CH13_NUMBER},
+#endif
+#if STM32_DMA31_NUM_CHANNELS > 14
+  {STM32_DMA31_CH14, STM32_DMA31_CH14_NUMBER},
+#endif
+#if STM32_DMA31_NUM_CHANNELS > 15
+  {STM32_DMA31_CH15, STM32_DMA31_CH15_NUMBER},
+#endif
 #if STM32_DMA32_NUM_CHANNELS > 0
   {STM32_DMA32_CH0, STM32_DMA32_CH0_NUMBER},
 #endif
@@ -121,6 +192,30 @@ const stm32_dma3_channel_t __stm32_dma3_channels[STM32_DMA3_NUM_CHANNELS] = {
 #endif
 #if STM32_DMA32_NUM_CHANNELS > 7
   {STM32_DMA32_CH7, STM32_DMA32_CH7_NUMBER},
+#endif
+#if STM32_DMA32_NUM_CHANNELS > 8
+  {STM32_DMA32_CH8, STM32_DMA32_CH8_NUMBER},
+#endif
+#if STM32_DMA32_NUM_CHANNELS > 9
+  {STM32_DMA32_CH9, STM32_DMA32_CH9_NUMBER},
+#endif
+#if STM32_DMA32_NUM_CHANNELS > 10
+  {STM32_DMA32_CH10, STM32_DMA32_CH10_NUMBER},
+#endif
+#if STM32_DMA32_NUM_CHANNELS > 11
+  {STM32_DMA32_CH11, STM32_DMA32_CH11_NUMBER},
+#endif
+#if STM32_DMA32_NUM_CHANNELS > 12
+  {STM32_DMA32_CH12, STM32_DMA32_CH12_NUMBER},
+#endif
+#if STM32_DMA32_NUM_CHANNELS > 13
+  {STM32_DMA32_CH13, STM32_DMA32_CH13_NUMBER},
+#endif
+#if STM32_DMA32_NUM_CHANNELS > 14
+  {STM32_DMA32_CH14, STM32_DMA32_CH14_NUMBER},
+#endif
+#if STM32_DMA32_NUM_CHANNELS > 15
+  {STM32_DMA32_CH15, STM32_DMA32_CH15_NUMBER},
 #endif
 };
 
@@ -154,6 +249,41 @@ static struct {
 /*===========================================================================*/
 /* Driver local functions.                                                   */
 /*===========================================================================*/
+
+#if (STM32_DMA3_SECURE_MODE == TRUE) || defined(__DOXYGEN__)
+/**
+ * @brief   Makes a channel a secure and privileged resource.
+ * @note    The channel must be disabled.
+ *
+ * @param[in] i         the channel numeric identifier
+ */
+static void dma3_secure_channel(unsigned i) {
+  DMA_TypeDef *dmap = STM32_DMA31;
+  uint32_t chmask = (uint32_t)(1U << i);
+
+#if STM32_DMA32_NUM_CHANNELS > 0
+  if (i >= STM32_DMA31_NUM_CHANNELS) {
+    dmap   = STM32_DMA32;
+    chmask = (uint32_t)(1U << (i - STM32_DMA31_NUM_CHANNELS));
+  }
+#endif
+
+  /* SECx and PRIVx are set at bit level with CxCR.EN = 0, see RM0486
+     19.8.1, 19.8.2 (GPDMA) and 18.8.1, 18.8.2 (HPDMA).*/
+  dmap->SECCFGR  |= chmask;
+  dmap->PRIVCFGR |= chmask;
+
+#if (STM32_DMA32_NUM_CHANNELS > 0) && defined(STM32_DMA32_HAS_CID)
+  if (i >= STM32_DMA31_NUM_CHANNELS) {
+    /* HPDMA bus accesses carry the static CID, see RM0486 3.5.4, 18.8.7.
+       TODO(N6): CFEN is assumed to be required, the RM does not say.*/
+    STM32_DMA3_CHANNEL(i)->channel->CCIDCFGR =
+      STM32_DMA3_CCIDCFGR_SCID(STM32_DMA3_SECURE_CID) |
+      STM32_DMA3_CCIDCFGR_CFEN;
+  }
+#endif
+}
+#endif /* STM32_DMA3_SECURE_MODE == TRUE */
 
 /*===========================================================================*/
 /* Driver interrupt handlers.                                                */
@@ -287,6 +417,134 @@ OSAL_IRQ_HANDLER(STM32_DMA31_CH7_HANDLER) {
 }
 #endif
 
+#if (STM32_DMA31_NUM_CHANNELS > 8) && defined(STM32_DMA31_CH8_HANDLER)
+/**
+ * @brief   DMA31 channel 8 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA31_CH8_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA31_CHANNEL8);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA31_NUM_CHANNELS > 9) && defined(STM32_DMA31_CH9_HANDLER)
+/**
+ * @brief   DMA31 channel 9 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA31_CH9_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA31_CHANNEL9);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA31_NUM_CHANNELS > 10) && defined(STM32_DMA31_CH10_HANDLER)
+/**
+ * @brief   DMA31 channel 10 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA31_CH10_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA31_CHANNEL10);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA31_NUM_CHANNELS > 11) && defined(STM32_DMA31_CH11_HANDLER)
+/**
+ * @brief   DMA31 channel 11 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA31_CH11_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA31_CHANNEL11);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA31_NUM_CHANNELS > 12) && defined(STM32_DMA31_CH12_HANDLER)
+/**
+ * @brief   DMA31 channel 12 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA31_CH12_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA31_CHANNEL12);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA31_NUM_CHANNELS > 13) && defined(STM32_DMA31_CH13_HANDLER)
+/**
+ * @brief   DMA31 channel 13 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA31_CH13_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA31_CHANNEL13);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA31_NUM_CHANNELS > 14) && defined(STM32_DMA31_CH14_HANDLER)
+/**
+ * @brief   DMA31 channel 14 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA31_CH14_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA31_CHANNEL14);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA31_NUM_CHANNELS > 15) && defined(STM32_DMA31_CH15_HANDLER)
+/**
+ * @brief   DMA31 channel 15 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA31_CH15_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA31_CHANNEL15);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
 #if defined(STM32_DMA32_CH0_HANDLER) || defined(__DOXYGEN__)
 /**
  * @brief   DMA32 channel 0 interrupt handler.
@@ -415,6 +673,134 @@ OSAL_IRQ_HANDLER(STM32_DMA32_CH7_HANDLER) {
 }
 #endif
 
+#if (STM32_DMA32_NUM_CHANNELS > 8) && defined(STM32_DMA32_CH8_HANDLER)
+/**
+ * @brief   DMA32 channel 8 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA32_CH8_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA32_CHANNEL8);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA32_NUM_CHANNELS > 9) && defined(STM32_DMA32_CH9_HANDLER)
+/**
+ * @brief   DMA32 channel 9 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA32_CH9_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA32_CHANNEL9);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA32_NUM_CHANNELS > 10) && defined(STM32_DMA32_CH10_HANDLER)
+/**
+ * @brief   DMA32 channel 10 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA32_CH10_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA32_CHANNEL10);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA32_NUM_CHANNELS > 11) && defined(STM32_DMA32_CH11_HANDLER)
+/**
+ * @brief   DMA32 channel 11 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA32_CH11_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA32_CHANNEL11);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA32_NUM_CHANNELS > 12) && defined(STM32_DMA32_CH12_HANDLER)
+/**
+ * @brief   DMA32 channel 12 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA32_CH12_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA32_CHANNEL12);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA32_NUM_CHANNELS > 13) && defined(STM32_DMA32_CH13_HANDLER)
+/**
+ * @brief   DMA32 channel 13 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA32_CH13_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA32_CHANNEL13);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA32_NUM_CHANNELS > 14) && defined(STM32_DMA32_CH14_HANDLER)
+/**
+ * @brief   DMA32 channel 14 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA32_CH14_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA32_CHANNEL14);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
+#if (STM32_DMA32_NUM_CHANNELS > 15) && defined(STM32_DMA32_CH15_HANDLER)
+/**
+ * @brief   DMA32 channel 15 interrupt handler.
+ *
+ * @isr
+ */
+OSAL_IRQ_HANDLER(STM32_DMA32_CH15_HANDLER) {
+
+  OSAL_IRQ_PROLOGUE();
+
+  dma3ServeInterrupt(STM32_DMA32_CHANNEL15);
+
+  OSAL_IRQ_EPILOGUE();
+}
+#endif
+
 /*===========================================================================*/
 /* Driver exported functions.                                                */
 /*===========================================================================*/
@@ -435,6 +821,35 @@ void dma3Init(void) {
 #if STM32_DMA32_NUM_CHANNELS > 0
 #endif
 }
+
+#if ((STM32_DMA3_SECURE_MODE == TRUE) && defined(STM32_DMA31_RIF_INDEX)) || \
+    defined(__DOXYGEN__)
+/**
+ * @brief   RIF setup for the DMA3 units.
+ * @details DMA3 units are RIF-aware: there are no RIMC attributes for them,
+ *          bus master attributes are set per channel when allocating. This
+ *          function aligns their RCC controls to the channels by making
+ *          them secure and privileged.
+ * @note    The RIFSC clock must be enabled before calling this function.
+ *
+ * @init
+ */
+void dma3RIFInit(void) {
+
+  /* RCC controls of RIF-aware peripherals, see RM0486 6.3.3, 6.4.2, 6.4.3.
+     TODO(N6): not required when all-secure, effect to be checked.*/
+  RIFSC->RISC_SECCFGRx[STM32_DMA31_RIF_INDEX / 32U]  |=
+    1U << (STM32_DMA31_RIF_INDEX % 32U);
+  RIFSC->RISC_PRIVCFGRx[STM32_DMA31_RIF_INDEX / 32U] |=
+    1U << (STM32_DMA31_RIF_INDEX % 32U);
+#if STM32_DMA32_NUM_CHANNELS > 0
+  RIFSC->RISC_SECCFGRx[STM32_DMA32_RIF_INDEX / 32U]  |=
+    1U << (STM32_DMA32_RIF_INDEX % 32U);
+  RIFSC->RISC_PRIVCFGRx[STM32_DMA32_RIF_INDEX / 32U] |=
+    1U << (STM32_DMA32_RIF_INDEX % 32U);
+#endif
+}
+#endif
 
 /**
  * @brief   Allocates a DMA3 channel.
@@ -465,7 +880,7 @@ const stm32_dma3_channel_t *dma3ChannelAllocI(uint32_t cmask,
   available = ~dma3.allocated_mask & cmask;
 
   /* Searching for a free channel.*/
-  for (i = 0U; i <= STM32_DMA3_NUM_CHANNELS; i++) {
+  for (i = 0U; i < STM32_DMA3_NUM_CHANNELS; i++) {
     uint32_t mask = (uint32_t)(1U << i);
     if ((available & mask) != 0U) {
       /* Channel found.*/
@@ -485,6 +900,11 @@ const stm32_dma3_channel_t *dma3ChannelAllocI(uint32_t cmask,
       if ((STM32_DMA32_MASK_ANY & mask) != 0U) {
         rccEnableDMA32(true);
       }
+#endif
+
+#if STM32_DMA3_SECURE_MODE == TRUE
+      /* The channel is disabled here, attributes can be changed.*/
+      dma3_secure_channel(i);
 #endif
 
       /* Enables the associated IRQ vector if not already enabled and if a
