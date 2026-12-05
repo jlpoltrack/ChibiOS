@@ -81,6 +81,15 @@
 #endif
 
 /**
+ * @brief   FPSCR and FPDSCR initialization value.
+ * @note    Armv8.1-M cores (Cortex-M55/M85) need 0x00040000 here: LTPSIZE=4,
+ *          tail predication off. Zero is not a valid LTPSIZE (PM0273 6.12).
+ */
+#if !defined(CRT0_FPDSCR_INIT) || defined(__DOXYGEN__)
+#define CRT0_FPDSCR_INIT                    0
+#endif
+
+/**
  * @brief   Control special register initialization value.
  * @details The system is setup to run in privileged mode using the PSP
  *          stack (dual stack mode).
@@ -243,11 +252,12 @@ _crt0_entry:
                 dsb
                 isb
 
-                /* FPU FPSCR initially cleared.*/
-                mov     r0, #0
+                /* FPU FPSCR initial value.*/
+                movw    r0, #CRT0_FPDSCR_INIT & 0xFFFF
+                movt    r0, #CRT0_FPDSCR_INIT >> 16
                 vmsr    FPSCR, r0
 
-                /* FPU FPDSCR initially cleared.*/
+                /* FPU FPDSCR initial value, same as FPSCR.*/
                 movw    r1, #SCB_FPDSCR & 0xFFFF
                 movt    r1, #SCB_FPDSCR >> 16
                 str     r0, [r1]
@@ -429,11 +439,12 @@ _crt0_c\core\()_entry:
                 dsb
                 isb
 
-                /* FPU FPSCR initially cleared.*/
-                mov     r0, #0
+                /* FPU FPSCR initial value.*/
+                movw    r0, #CRT0_FPDSCR_INIT & 0xFFFF
+                movt    r0, #CRT0_FPDSCR_INIT >> 16
                 vmsr    FPSCR, r0
 
-                /* FPU FPDSCR initially cleared.*/
+                /* FPU FPDSCR initial value, same as FPSCR.*/
                 movw    r1, #SCB_FPDSCR & 0xFFFF
                 movt    r1, #SCB_FPDSCR >> 16
                 str     r0, [r1]
