@@ -329,6 +329,18 @@
 
 #define STM32_TIM_DCR_DBL_MASK              (31U << 8)
 #define STM32_TIM_DCR_DBL(n)                ((n) << 8)
+
+/* DBSS selects the request triggering the burst, zero is reserved. Only in
+   timers having the field (H5, N6, U3, U5), see TIM_DCR_DBSS in CMSIS.*/
+#define STM32_TIM_DCR_DBSS_MASK             (15U << 16)
+#define STM32_TIM_DCR_DBSS(n)               ((n) << 16)
+#define STM32_TIM_DCR_DBSS_UPD              STM32_TIM_DCR_DBSS(1U)
+#define STM32_TIM_DCR_DBSS_CC1              STM32_TIM_DCR_DBSS(2U)
+#define STM32_TIM_DCR_DBSS_CC2              STM32_TIM_DCR_DBSS(3U)
+#define STM32_TIM_DCR_DBSS_CC3              STM32_TIM_DCR_DBSS(4U)
+#define STM32_TIM_DCR_DBSS_CC4              STM32_TIM_DCR_DBSS(5U)
+#define STM32_TIM_DCR_DBSS_COM              STM32_TIM_DCR_DBSS(6U)
+#define STM32_TIM_DCR_DBSS_TRG              STM32_TIM_DCR_DBSS(7U)
 /** @} */
 
 /**

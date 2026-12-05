@@ -76,6 +76,15 @@
 #include "stm32_tim6.inc"
 #include "stm32_tim7.inc"
 #include "stm32_tim8.inc"
+#include "stm32_tim9.inc"
+#include "stm32_tim10.inc"
+#include "stm32_tim11.inc"
+#include "stm32_tim12.inc"
+#include "stm32_tim13.inc"
+#include "stm32_tim14.inc"
+#include "stm32_tim15.inc"
+#include "stm32_tim16.inc"
+#include "stm32_tim17.inc"
 
 #include "stm32_usart1.inc"
 #include "stm32_usart2.inc"
@@ -125,6 +134,15 @@ void irqInit(void) {
   tim6_irq_init();
   tim7_irq_init();
   tim8_irq_init();
+  tim9_irq_init();
+  tim10_irq_init();
+  tim11_irq_init();
+  tim12_irq_init();
+  tim13_irq_init();
+  tim14_irq_init();
+  tim15_irq_init();
+  tim16_irq_init();
+  tim17_irq_init();
 
   usart1_irq_init();
   usart2_irq_init();
@@ -171,6 +189,15 @@ void irqDeinit(void) {
   tim6_irq_deinit();
   tim7_irq_deinit();
   tim8_irq_deinit();
+  tim9_irq_deinit();
+  tim10_irq_deinit();
+  tim11_irq_deinit();
+  tim12_irq_deinit();
+  tim13_irq_deinit();
+  tim14_irq_deinit();
+  tim15_irq_deinit();
+  tim16_irq_deinit();
+  tim17_irq_deinit();
 
   usart1_irq_deinit();
   usart2_irq_deinit();

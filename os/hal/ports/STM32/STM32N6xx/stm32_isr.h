@@ -43,6 +43,15 @@
 #define STM32_TIM6_SUPPRESS_ISR
 #define STM32_TIM7_SUPPRESS_ISR
 #define STM32_TIM8_SUPPRESS_ISR
+#define STM32_TIM9_SUPPRESS_ISR
+#define STM32_TIM10_SUPPRESS_ISR
+#define STM32_TIM11_SUPPRESS_ISR
+#define STM32_TIM12_SUPPRESS_ISR
+#define STM32_TIM13_SUPPRESS_ISR
+#define STM32_TIM14_SUPPRESS_ISR
+#define STM32_TIM15_SUPPRESS_ISR
+#define STM32_TIM16_SUPPRESS_ISR
+#define STM32_TIM17_SUPPRESS_ISR
 
 #define STM32_USART1_SUPPRESS_ISR
 #define STM32_USART2_SUPPRESS_ISR
@@ -115,6 +124,16 @@
 #define STM32_TIM8_UP_HANDLER               Vector22C
 #define STM32_TIM8_TRGCO_HANDLER            Vector230
 #define STM32_TIM8_CC_HANDLER               Vector234
+#define STM32_TIM9_HANDLER                  Vector238
+#define STM32_TIM10_HANDLER                 Vector23C
+#define STM32_TIM11_HANDLER                 Vector240
+#define STM32_TIM12_HANDLER                 Vector244
+#define STM32_TIM13_HANDLER                 Vector248
+#define STM32_TIM14_HANDLER                 Vector24C
+#define STM32_TIM15_HANDLER                 Vector250
+#define STM32_TIM16_HANDLER                 Vector254
+#define STM32_TIM17_HANDLER                 Vector258
+#define STM32_TIM18_HANDLER                 Vector25C
 
 #define STM32_TIM1_BRK_NUMBER               112
 #define STM32_TIM1_UP_NUMBER                113
@@ -130,6 +149,16 @@
 #define STM32_TIM8_UP_NUMBER                123
 #define STM32_TIM8_TRGCO_NUMBER             124
 #define STM32_TIM8_CC_NUMBER                125
+#define STM32_TIM9_NUMBER                   126
+#define STM32_TIM10_NUMBER                  127
+#define STM32_TIM11_NUMBER                  128
+#define STM32_TIM12_NUMBER                  129
+#define STM32_TIM13_NUMBER                  130
+#define STM32_TIM14_NUMBER                  131
+#define STM32_TIM15_NUMBER                  132
+#define STM32_TIM16_NUMBER                  133
+#define STM32_TIM17_NUMBER                  134
+#define STM32_TIM18_NUMBER                  135
 
 /*
  * USART/UART units.
