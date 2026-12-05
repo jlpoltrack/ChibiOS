@@ -248,6 +248,20 @@
 #define STM32_HAS_UART12                    FALSE
 #define STM32_HAS_LPUART1                   TRUE
 
+/* FDCAN attributes, served by application drivers (no ChibiOS driver).*/
+#define STM32_HAS_FDCAN1                    TRUE
+#define STM32_HAS_FDCAN2                    TRUE
+#define STM32_HAS_FDCAN3                    TRUE
+
+/* USB attributes, OTG1 with its embedded HS PHY (RM0486 table 736): 9
+   endpoints with EP0 and 4KB of FIFO RAM. OTG2 is not supported.*/
+#define STM32_OTG_STEPPING                  2
+#define STM32_HAS_OTG1                      TRUE
+#define STM32_OTG1_ENDPOINTS                8
+#define STM32_OTG1_FIFO_MEM_SIZE            1024
+#define STM32_HAS_OTG2                      FALSE
+#define STM32_HAS_USB                       FALSE
+
 #endif /* defined(STM32N645xx) || defined(STM32N647xx) ||
           defined(STM32N655xx) || defined(STM32N657xx) */
 

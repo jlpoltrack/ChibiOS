@@ -1531,6 +1531,40 @@
 
 /** @} */
 
+/**
+ * @name    USB peripherals specific RCC operations
+ * @{
+ */
+/**
+ * @brief   Enables the OTG1 and OTGPHY1 peripheral clocks.
+ *
+ * @param[in] lp        low power enable flag
+ *
+ * @api
+ */
+#define rccEnableOTG1(lp)                                                   \
+  rccEnableAHB5(RCC_AHB5ENR_OTG1EN | RCC_AHB5ENR_OTGPHY1EN, lp)
+
+/**
+ * @brief   Disables the OTG1 and OTGPHY1 peripheral clocks.
+ *
+ * @api
+ */
+#define rccDisableOTG1()                                                    \
+  rccDisableAHB5(RCC_AHB5ENR_OTG1EN | RCC_AHB5ENR_OTGPHY1EN)
+
+/**
+ * @brief   Resets OTG1, OTGPHY1 and the OTG1 PHY controller.
+ * @note    The USB driver releases these resets one by one (RM0486 72.2.2).
+ *
+ * @api
+ */
+#define rccResetOTG1()                                                      \
+  rccResetAHB5(RCC_AHB5RSTR_OTG1RST | RCC_AHB5RSTR_OTGPHY1RST |             \
+               RCC_AHB5RSTR_OTG1PHYCTLRST)
+
+/** @} */
+
 /*===========================================================================*/
 /* External declarations.                                                    */
 /*===========================================================================*/

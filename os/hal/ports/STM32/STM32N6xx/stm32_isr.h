@@ -255,6 +255,13 @@
 #define STM32_UART9_NUMBER                  167
 #define STM32_USART10_NUMBER                168
 #define STM32_LPUART1_NUMBER                169
+
+/*
+ * USB units.
+ */
+#define STM32_OTG1_HANDLER                  Vector304
+
+#define STM32_OTG1_NUMBER                   177
 /** @} */
 
 /*===========================================================================*/
