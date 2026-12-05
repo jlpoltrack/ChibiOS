@@ -115,6 +115,7 @@
 #define STM32_SPI45CLK_MAX      133000000U
 #define STM32_ADCCLK_MAX        70000000U   /* DS14791 table 98.            */
 #define STM32_FDCANCLK_MAX      150000000U
+#define STM32_SDMMC_MAXCLK      208000000U
 /** @} */
 
 /**
@@ -229,6 +230,17 @@
 #define STM32_FDCANSEL_PER      1U
 #define STM32_FDCANSEL_IC19     2U
 #define STM32_FDCANSEL_HSE      3U
+/** @} */
+
+/**
+ * @name    SDMMCs kernel clock sources (RM0486 14.10.57)
+ * @note    Only HCLK is handled by this driver.
+ * @{
+ */
+#define STM32_SDMMCSEL_HCLK     0U
+#define STM32_SDMMCSEL_PER      1U
+#define STM32_SDMMCSEL_IC4      2U
+#define STM32_SDMMCSEL_IC5      3U
 /** @} */
 
 /**
@@ -502,6 +514,22 @@
  */
 #if !defined(STM32_FDCANSEL) || defined(__DOXYGEN__)
 #define STM32_FDCANSEL              STM32_FDCANSEL_IC19
+#endif
+
+/**
+ * @brief   SDMMC1 kernel clock source.
+ * @note    HCLK (reset value) at 200MHz divides exactly to 50MHz, 25MHz and
+ *          400kHz.
+ */
+#if !defined(STM32_SDMMC1SEL) || defined(__DOXYGEN__)
+#define STM32_SDMMC1SEL             STM32_SDMMCSEL_HCLK
+#endif
+
+/**
+ * @brief   SDMMC2 kernel clock source.
+ */
+#if !defined(STM32_SDMMC2SEL) || defined(__DOXYGEN__)
+#define STM32_SDMMC2SEL             STM32_SDMMCSEL_HCLK
 #endif
 
 /**
@@ -997,6 +1025,26 @@
 
 #if STM32_FDCANCLK > STM32_FDCANCLK_MAX
 #error "FDCAN kernel clock above maximum rated frequency (STM32_FDCANCLK_MAX)"
+#endif
+
+/**
+ * @brief   SDMMC1 and SDMMC2 kernel clocks.
+ */
+#if STM32_SDMMC1SEL == STM32_SDMMCSEL_HCLK
+#define STM32_SDMMC1CLK             STM32_HCLK
+#else
+#error "invalid or unsupported STM32_SDMMC1SEL value specified"
+#endif
+
+#if STM32_SDMMC2SEL == STM32_SDMMCSEL_HCLK
+#define STM32_SDMMC2CLK             STM32_HCLK
+#else
+#error "invalid or unsupported STM32_SDMMC2SEL value specified"
+#endif
+
+#if (STM32_SDMMC1CLK > STM32_SDMMC_MAXCLK) ||                               \
+    (STM32_SDMMC2CLK > STM32_SDMMC_MAXCLK)
+#error "SDMMC kernel clock above maximum rated frequency (STM32_SDMMC_MAXCLK)"
 #endif
 
 /* AXISRAM3..6 are clocked by sysd (IC11), RM0486 10.4.*/

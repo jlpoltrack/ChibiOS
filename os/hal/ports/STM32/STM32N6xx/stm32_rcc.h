@@ -1532,6 +1532,57 @@
 /** @} */
 
 /**
+ * @name    SDMMC peripherals specific RCC operations
+ * @{
+ */
+/**
+ * @brief   Enables the SDMMC1 peripheral clock.
+ *
+ * @param[in] lp        low power enable flag
+ *
+ * @api
+ */
+#define rccEnableSDMMC1(lp) rccEnableAHB5(RCC_AHB5ENR_SDMMC1EN, lp)
+
+/**
+ * @brief   Disables the SDMMC1 peripheral clock.
+ *
+ * @api
+ */
+#define rccDisableSDMMC1() rccDisableAHB5(RCC_AHB5ENR_SDMMC1EN)
+
+/**
+ * @brief   Resets the SDMMC1 peripheral.
+ *
+ * @api
+ */
+#define rccResetSDMMC1() rccResetAHB5(RCC_AHB5RSTR_SDMMC1RST)
+
+/**
+ * @brief   Enables the SDMMC2 peripheral clock.
+ *
+ * @param[in] lp        low power enable flag
+ *
+ * @api
+ */
+#define rccEnableSDMMC2(lp) rccEnableAHB5(RCC_AHB5ENR_SDMMC2EN, lp)
+
+/**
+ * @brief   Disables the SDMMC2 peripheral clock.
+ *
+ * @api
+ */
+#define rccDisableSDMMC2() rccDisableAHB5(RCC_AHB5ENR_SDMMC2EN)
+
+/**
+ * @brief   Resets the SDMMC2 peripheral.
+ *
+ * @api
+ */
+#define rccResetSDMMC2() rccResetAHB5(RCC_AHB5RSTR_SDMMC2RST)
+/** @} */
+
+/**
  * @name    USB peripherals specific RCC operations
  * @{
  */

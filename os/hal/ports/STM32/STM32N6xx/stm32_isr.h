@@ -213,6 +213,15 @@
 #define STM32_TIM18_NUMBER                  135
 
 /*
+ * SDMMC units.
+ */
+#define STM32_SDMMC1_HANDLER                Vector2F8
+#define STM32_SDMMC2_HANDLER                Vector2FC
+
+#define STM32_SDMMC1_NUMBER                 174
+#define STM32_SDMMC2_NUMBER                 175
+
+/*
  * SPI units.
  */
 #define STM32_SPI1_HANDLER                  Vector2A4

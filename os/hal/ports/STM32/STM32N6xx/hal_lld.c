@@ -137,6 +137,15 @@
   ((uint32_t)STM32_FDCANSEL << RCC_CCIPR3_FDCANSEL_Pos)
 
 /**
+ * @brief   SDMMC1 and SDMMC2 kernel clocks selection.
+ */
+#define STM32_RCC_CCIPR8_MASK                                               \
+  (RCC_CCIPR8_SDMMC1SEL | RCC_CCIPR8_SDMMC2SEL)
+#define STM32_RCC_CCIPR8                                                    \
+  (((uint32_t)STM32_SDMMC1SEL << RCC_CCIPR8_SDMMC1SEL_Pos) |                \
+   ((uint32_t)STM32_SDMMC2SEL << RCC_CCIPR8_SDMMC2SEL_Pos))
+
+/**
  * @brief   I/O compensation fixed code: CS=1, RAPSRC=8, RANSRC=7 (ES_26).
  */
 #define STM32_SYSCFG_CCCR_FIXED         0x00000287U
@@ -353,6 +362,9 @@ static void hal_lld_clock_switch(void) {
 
   /* FDCAN kernel clock, IC19 is already running (ES0620 ES_29).*/
   RCC->CCIPR3 = (RCC->CCIPR3 & ~RCC_CCIPR3_FDCANSEL) | STM32_RCC_CCIPR3;
+
+  /* SDMMCs kernel clocks.*/
+  RCC->CCIPR8 = (RCC->CCIPR8 & ~STM32_RCC_CCIPR8_MASK) | STM32_RCC_CCIPR8;
 }
 
 #if STM32_AXISRAM3_ENABLED || STM32_AXISRAM4_ENABLED ||                     \
@@ -398,6 +410,26 @@ static void hal_lld_ram_init(void) {
 #endif
 #endif /* !STM32_NO_INIT */
 
+#if (HAL_USE_SDC == TRUE) || defined(__DOXYGEN__)
+/**
+ * @brief   RIF setup of an SDMMC used by the SDC driver.
+ * @details The peripheral is made secure and privileged in RIFSC, else its
+ *          IDMA attributes are ignored and the IDMA accesses are nonsecure
+ *          (RM0486 6.3.4). The IDMA is made secure, privileged and CID 1,
+ *          what the RISAF lets through by default (RM0486 7.4.3).
+ *
+ * @param[in] risup     RISUP index of the SDMMC
+ * @param[in] rimu      RIMU index of the SDMMC
+ */
+static void hal_lld_sdmmc_rif_init(uint32_t risup, uint32_t rimu) {
+
+  RIFSC->RISC_SECCFGRx[risup / 32U]  |= 1U << (risup % 32U);
+  RIFSC->RISC_PRIVCFGRx[risup / 32U] |= 1U << (risup % 32U);
+  RIFSC->RIMC_ATTRx[rimu] = RIFSC_RIMC_ATTRx_MPRIV | RIFSC_RIMC_ATTRx_MSEC |
+                            (1U << RIFSC_RIMC_ATTRx_MCID_Pos);
+}
+#endif
+
 /*===========================================================================*/
 /* Driver interrupt handlers.                                                */
 /*===========================================================================*/
@@ -420,6 +452,18 @@ void hal_lld_init(void) {
   /* Channels made secure and privileged, RIFSC registers need its clock.*/
   rccEnableAHB3(RCC_AHB3ENR_RIFSCEN, true);
   dma3RIFInit();
+#endif
+#endif
+
+#if HAL_USE_SDC == TRUE
+  /* SDMMC IDMA masters, RIFSC registers need its clock.*/
+#if STM32_SDC_USE_SDMMC1 == TRUE
+  rccEnableAHB3(RCC_AHB3ENR_RIFSCEN, true);
+  hal_lld_sdmmc_rif_init(STM32_SDMMC1_RISUP_INDEX, STM32_SDMMC1_RIMU_INDEX);
+#endif
+#if STM32_SDC_USE_SDMMC2 == TRUE
+  rccEnableAHB3(RCC_AHB3ENR_RIFSCEN, true);
+  hal_lld_sdmmc_rif_init(STM32_SDMMC2_RISUP_INDEX, STM32_SDMMC2_RIMU_INDEX);
 #endif
 #endif
 

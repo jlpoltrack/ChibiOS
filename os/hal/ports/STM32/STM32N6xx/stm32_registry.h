@@ -18,7 +18,8 @@
  * @file    STM32N6xx/stm32_registry.h
  * @brief   STM32N6xx capabilities registry.
  * @note    Only the peripherals served by the current platform layer are
- *          described: GPIO, EXTI, I2C, SPI, TIM1..TIM18, USART/UART.
+ *          described: ADC, GPIO, EXTI, I2C, SDMMC, SPI, TIM1..TIM18,
+ *          USART/UART, FDCAN, USB.
  *
  * @addtogroup HAL
  * @{
@@ -127,6 +128,19 @@
                                              RCC_AHB4ENR_GPIOOEN |          \
                                              RCC_AHB4ENR_GPIOPEN |          \
                                              RCC_AHB4ENR_GPIOQEN)
+
+/* SDMMC attributes, RIF indexes from RM0486 table 22: RISUP (secure and
+   privileged attributes) and RIMU (IDMA bus master attributes).*/
+#define STM32_HAS_SDMMC1                    TRUE
+#define STM32_SDMMC1_RISUP_INDEX            53
+#define STM32_SDMMC1_RIMU_INDEX             2
+#define STM32_HAS_SDMMC2                    TRUE
+#define STM32_SDMMC2_RISUP_INDEX            54
+#define STM32_SDMMC2_RIMU_INDEX             3
+
+/* SDMMCv2 names its IDMA address register IDMABASE0, the N6 has the single
+   IDMABASER of H5 and U3.*/
+#define IDMABASE0                           IDMABASER
 
 /* SPI attributes (RM0486 table 657).
    SPI4 and SPI5 frames are limited to 16 bits, as the "not full feature"
