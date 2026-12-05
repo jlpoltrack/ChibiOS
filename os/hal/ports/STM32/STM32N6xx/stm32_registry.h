@@ -19,7 +19,7 @@
  * @brief   STM32N6xx capabilities registry.
  * @note    Only the peripherals served by the current platform layer are
  *          described: ADC, GPIO, EXTI, I2C, SDMMC, SPI, TIM1..TIM18,
- *          USART/UART, FDCAN, USB.
+ *          USART/UART, FDCAN, USB, XSPI.
  *
  * @addtogroup HAL
  * @{
@@ -261,6 +261,11 @@
 #define STM32_HAS_USART11                   FALSE
 #define STM32_HAS_UART12                    FALSE
 #define STM32_HAS_LPUART1                   TRUE
+
+/* XSPI attributes (RM0486 table 194), behind the XSPIM I/O manager.*/
+#define STM32_HAS_XSPI1                     TRUE
+#define STM32_HAS_XSPI2                     TRUE
+#define STM32_HAS_XSPI3                     TRUE
 
 /* FDCAN attributes, served by application drivers (no ChibiOS driver).*/
 #define STM32_HAS_FDCAN1                    TRUE

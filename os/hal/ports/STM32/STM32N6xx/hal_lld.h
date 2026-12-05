@@ -116,6 +116,7 @@
 #define STM32_ADCCLK_MAX        70000000U   /* DS14791 table 98.            */
 #define STM32_FDCANCLK_MAX      150000000U
 #define STM32_SDMMC_MAXCLK      208000000U
+#define STM32_XSPICLK_MAX       200000000U  /* DS14791 tables 91..93.       */
 /** @} */
 
 /**
@@ -241,6 +242,17 @@
 #define STM32_SDMMCSEL_PER      1U
 #define STM32_SDMMCSEL_IC4      2U
 #define STM32_SDMMCSEL_IC5      3U
+/** @} */
+
+/**
+ * @name    XSPIs kernel clock sources (RM0486 14.10.55)
+ * @note    Only HCLK (hclk5) and IC3 are handled by this driver.
+ * @{
+ */
+#define STM32_XSPISEL_HCLK      0U
+#define STM32_XSPISEL_PER       1U
+#define STM32_XSPISEL_IC3       2U
+#define STM32_XSPISEL_IC4       3U
 /** @} */
 
 /**
@@ -533,6 +545,41 @@
 #endif
 
 /**
+ * @brief   IC3 divider (1..256), PLL1 to ic3_ck.
+ * @note    PLL1 / 24 = 50MHz, an XSPI clock usable without the HSLV_VDDIO3
+ *          fuse (ST Template_FSBL_LRUN, NO_OTP_FUSE case).
+ */
+#if !defined(STM32_IC3_DIV) || defined(__DOXYGEN__)
+#define STM32_IC3_DIV               24
+#endif
+
+/**
+ * @brief   XSPI1 kernel clock source.
+ * @note    Written only if XSPI1 is used by the WSPI driver, the boot ROM
+ *          uses XSPI1 and XSPI1SEL must be at reset value before a system
+ *          reset (ES0620 ES_28).
+ */
+#if !defined(STM32_XSPI1SEL) || defined(__DOXYGEN__)
+#define STM32_XSPI1SEL              STM32_XSPISEL_HCLK
+#endif
+
+/**
+ * @brief   XSPI2 kernel clock source.
+ * @note    Written only if XSPI2 is used by the WSPI driver.
+ */
+#if !defined(STM32_XSPI2SEL) || defined(__DOXYGEN__)
+#define STM32_XSPI2SEL              STM32_XSPISEL_IC3
+#endif
+
+/**
+ * @brief   XSPI3 kernel clock source.
+ * @note    Written only if XSPI3 is used by the WSPI driver.
+ */
+#if !defined(STM32_XSPI3SEL) || defined(__DOXYGEN__)
+#define STM32_XSPI3SEL              STM32_XSPISEL_HCLK
+#endif
+
+/**
  * @brief   AXISRAM3..AXISRAM6 enable switches.
  * @note    These RAMs are in shutdown after reset (RM0486 10.4).
  */
@@ -664,9 +711,13 @@
 #if (STM32_IC19_DIV < 1) || (STM32_IC19_DIV > 256)
 #error "invalid STM32_IC19_DIV value specified"
 #endif
+#if (STM32_IC3_DIV < 1) || (STM32_IC3_DIV > 256)
+#error "invalid STM32_IC3_DIV value specified"
+#endif
 
 #define STM32_IC1CLK                (STM32_PLL1CLK / STM32_IC1_DIV)
 #define STM32_IC2CLK                (STM32_PLL1CLK / STM32_IC2_DIV)
+#define STM32_IC3CLK                (STM32_PLL1CLK / STM32_IC3_DIV)
 #define STM32_IC6CLK                (STM32_PLL1CLK / STM32_IC6_DIV)
 #define STM32_IC11CLK               (STM32_PLL1CLK / STM32_IC11_DIV)
 #define STM32_IC19CLK               (STM32_PLL1CLK / STM32_IC19_DIV)
@@ -1045,6 +1096,79 @@
 #if (STM32_SDMMC1CLK > STM32_SDMMC_MAXCLK) ||                               \
     (STM32_SDMMC2CLK > STM32_SDMMC_MAXCLK)
 #error "SDMMC kernel clock above maximum rated frequency (STM32_SDMMC_MAXCLK)"
+#endif
+
+/**
+ * @name    XSPIs used by the WSPI driver
+ * @note    Only their kernel clock selection is written, IC3 is enabled
+ *          only if one of them selects it.
+ * @{
+ */
+#if (HAL_USE_WSPI == TRUE) && defined(STM32_WSPI_USE_XSPI1) &&              \
+    (STM32_WSPI_USE_XSPI1 == TRUE)
+#define STM32_XSPI1_USED            TRUE
+#else
+#define STM32_XSPI1_USED            FALSE
+#endif
+
+#if (HAL_USE_WSPI == TRUE) && defined(STM32_WSPI_USE_XSPI2) &&              \
+    (STM32_WSPI_USE_XSPI2 == TRUE)
+#define STM32_XSPI2_USED            TRUE
+#else
+#define STM32_XSPI2_USED            FALSE
+#endif
+
+#if (HAL_USE_WSPI == TRUE) && defined(STM32_WSPI_USE_XSPI3) &&              \
+    (STM32_WSPI_USE_XSPI3 == TRUE)
+#define STM32_XSPI3_USED            TRUE
+#else
+#define STM32_XSPI3_USED            FALSE
+#endif
+
+#if (STM32_XSPI1_USED && (STM32_XSPI1SEL == STM32_XSPISEL_IC3)) ||          \
+    (STM32_XSPI2_USED && (STM32_XSPI2SEL == STM32_XSPISEL_IC3)) ||          \
+    (STM32_XSPI3_USED && (STM32_XSPI3SEL == STM32_XSPISEL_IC3))
+#define STM32_IC3_REQUIRED          TRUE
+#else
+#define STM32_IC3_REQUIRED          FALSE
+#endif
+/** @} */
+
+#if STM32_IC3_REQUIRED && !STM32_PLL1_ENABLED
+#error "PLL1 not enabled, required by STM32_XSPIxSEL"
+#endif
+
+/**
+ * @brief   XSPI1, XSPI2 and XSPI3 kernel clocks.
+ */
+#if STM32_XSPI1SEL == STM32_XSPISEL_HCLK
+#define STM32_XSPI1CLK              STM32_HCLK
+#elif STM32_XSPI1SEL == STM32_XSPISEL_IC3
+#define STM32_XSPI1CLK              STM32_IC3CLK
+#else
+#error "invalid or unsupported STM32_XSPI1SEL value specified"
+#endif
+
+#if STM32_XSPI2SEL == STM32_XSPISEL_HCLK
+#define STM32_XSPI2CLK              STM32_HCLK
+#elif STM32_XSPI2SEL == STM32_XSPISEL_IC3
+#define STM32_XSPI2CLK              STM32_IC3CLK
+#else
+#error "invalid or unsupported STM32_XSPI2SEL value specified"
+#endif
+
+#if STM32_XSPI3SEL == STM32_XSPISEL_HCLK
+#define STM32_XSPI3CLK              STM32_HCLK
+#elif STM32_XSPI3SEL == STM32_XSPISEL_IC3
+#define STM32_XSPI3CLK              STM32_IC3CLK
+#else
+#error "invalid or unsupported STM32_XSPI3SEL value specified"
+#endif
+
+#if (STM32_XSPI1_USED && (STM32_XSPI1CLK > STM32_XSPICLK_MAX)) ||           \
+    (STM32_XSPI2_USED && (STM32_XSPI2CLK > STM32_XSPICLK_MAX)) ||           \
+    (STM32_XSPI3_USED && (STM32_XSPI3CLK > STM32_XSPICLK_MAX))
+#error "XSPI kernel clock above maximum rated frequency (STM32_XSPICLK_MAX)"
 #endif
 
 /* AXISRAM3..6 are clocked by sysd (IC11), RM0486 10.4.*/

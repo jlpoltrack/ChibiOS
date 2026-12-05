@@ -1616,6 +1616,103 @@
 
 /** @} */
 
+/**
+ * @name    XSPI peripherals specific RCC operations
+ * @{
+ */
+/**
+ * @brief   Enables the XSPI1 peripheral clock.
+ *
+ * @param[in] lp        low power enable flag
+ *
+ * @api
+ */
+#define rccEnableXSPI1(lp) rccEnableAHB5(RCC_AHB5ENR_XSPI1EN, lp)
+
+/**
+ * @brief   Disables the XSPI1 peripheral clock.
+ *
+ * @api
+ */
+#define rccDisableXSPI1() rccDisableAHB5(RCC_AHB5ENR_XSPI1EN)
+
+/**
+ * @brief   Resets the XSPI1 peripheral.
+ *
+ * @api
+ */
+#define rccResetXSPI1() rccResetAHB5(RCC_AHB5RSTR_XSPI1RST)
+
+/**
+ * @brief   Enables the XSPI2 peripheral clock.
+ *
+ * @param[in] lp        low power enable flag
+ *
+ * @api
+ */
+#define rccEnableXSPI2(lp) rccEnableAHB5(RCC_AHB5ENR_XSPI2EN, lp)
+
+/**
+ * @brief   Disables the XSPI2 peripheral clock.
+ *
+ * @api
+ */
+#define rccDisableXSPI2() rccDisableAHB5(RCC_AHB5ENR_XSPI2EN)
+
+/**
+ * @brief   Resets the XSPI2 peripheral.
+ *
+ * @api
+ */
+#define rccResetXSPI2() rccResetAHB5(RCC_AHB5RSTR_XSPI2RST)
+
+/**
+ * @brief   Enables the XSPI3 peripheral clock.
+ *
+ * @param[in] lp        low power enable flag
+ *
+ * @api
+ */
+#define rccEnableXSPI3(lp) rccEnableAHB5(RCC_AHB5ENR_XSPI3EN, lp)
+
+/**
+ * @brief   Disables the XSPI3 peripheral clock.
+ *
+ * @api
+ */
+#define rccDisableXSPI3() rccDisableAHB5(RCC_AHB5ENR_XSPI3EN)
+
+/**
+ * @brief   Resets the XSPI3 peripheral.
+ *
+ * @api
+ */
+#define rccResetXSPI3() rccResetAHB5(RCC_AHB5RSTR_XSPI3RST)
+
+/**
+ * @brief   Enables the XSPIM (XSPI I/O manager) peripheral clock.
+ *
+ * @param[in] lp        low power enable flag
+ *
+ * @api
+ */
+#define rccEnableXSPIM(lp) rccEnableAHB5(RCC_AHB5ENR_XSPIMEN, lp)
+
+/**
+ * @brief   Disables the XSPIM peripheral clock.
+ *
+ * @api
+ */
+#define rccDisableXSPIM() rccDisableAHB5(RCC_AHB5ENR_XSPIMEN)
+
+/**
+ * @brief   Resets the XSPIM peripheral.
+ *
+ * @api
+ */
+#define rccResetXSPIM() rccResetAHB5(RCC_AHB5RSTR_XSPIMRST)
+/** @} */
+
 /*===========================================================================*/
 /* External declarations.                                                    */
 /*===========================================================================*/

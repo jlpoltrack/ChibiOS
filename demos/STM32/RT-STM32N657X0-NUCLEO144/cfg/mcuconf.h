@@ -61,6 +61,7 @@
 #define STM32_IC6_DIV                       4
 #define STM32_IC11_DIV                      3
 #define STM32_IC19_DIV                      15
+#define STM32_IC3_DIV                       24
 #define STM32_CPUSW                        STM32_CPUSW_IC1
 #define STM32_SYSSW                         STM32_SYSSW_IC2_IC6_IC11
 #define STM32_HPRE                          STM32_HPRE_DIV2
@@ -93,6 +94,9 @@
 #define STM32_ADC12SEL                      STM32_ADC12SEL_HSI
 #define STM32_ADC12PRE                      2U
 #define STM32_FDCANSEL                      STM32_FDCANSEL_IC19
+#define STM32_XSPI1SEL                      STM32_XSPISEL_HCLK
+#define STM32_XSPI2SEL                      STM32_XSPISEL_IC3
+#define STM32_XSPI3SEL                      STM32_XSPISEL_HCLK
 
 /*
  * Memory settings, AXISRAM3..6 are off after reset.
@@ -269,6 +273,21 @@
 #define STM32_USB_OTG1_IRQ_PRIORITY         14
 #define STM32_USB_OTG1_RX_FIFO_SIZE         512
 #define STM32_USB_HOST_WAKEUP_DURATION      2
+
+/*
+ * WSPI driver system settings.
+ * XSPI2 on port 2 is the Nucleo octal NOR, kernel clock IC3 50MHz.
+ */
+#define STM32_WSPI_USE_XSPI1                FALSE
+#define STM32_WSPI_USE_XSPI2                FALSE
+#define STM32_WSPI_USE_XSPI3                FALSE
+#define STM32_WSPI_XSPIM_CR                 STM32_XSPIM_CR_DIRECT
+#define STM32_WSPI_XSPI1_PRESCALER_VALUE    1
+#define STM32_WSPI_XSPI2_PRESCALER_VALUE    1
+#define STM32_WSPI_XSPI3_PRESCALER_VALUE    1
+#define STM32_WSPI_XSPI1_IRQ_PRIORITY       10
+#define STM32_WSPI_XSPI2_IRQ_PRIORITY       10
+#define STM32_WSPI_XSPI3_IRQ_PRIORITY       10
 
 /*
  * ST driver system settings.

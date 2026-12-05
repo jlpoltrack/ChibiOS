@@ -271,6 +271,17 @@
 #define STM32_OTG1_HANDLER                  Vector304
 
 #define STM32_OTG1_NUMBER                   177
+
+/*
+ * XSPI units.
+ */
+#define STM32_XSPI1_HANDLER                 Vector2E8
+#define STM32_XSPI2_HANDLER                 Vector2EC
+#define STM32_XSPI3_HANDLER                 Vector2F0
+
+#define STM32_XSPI1_NUMBER                  170
+#define STM32_XSPI2_NUMBER                  171
+#define STM32_XSPI3_NUMBER                  172
 /** @} */
 
 /*===========================================================================*/

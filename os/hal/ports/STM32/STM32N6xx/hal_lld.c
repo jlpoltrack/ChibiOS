@@ -61,20 +61,25 @@
   (((uint32_t)(div) - 1U) << RCC_IC1CFGR_IC1INT_Pos)
 
 /**
- * @brief   Dividers feeding the CPU and buses clock switches, IC19 if used.
+ * @brief   Dividers feeding the CPU and buses clock switches, IC3 and IC19
+ *          if used.
  */
 #if (STM32_FDCANSEL == STM32_FDCANSEL_IC19) || defined(__DOXYGEN__)
+#define STM32_RCC_DIVEN_IC19            RCC_DIVENR_IC19EN
+#else
+#define STM32_RCC_DIVEN_IC19            0U
+#endif
+#if STM32_IC3_REQUIRED || defined(__DOXYGEN__)
+#define STM32_RCC_DIVEN_IC3             RCC_DIVENR_IC3EN
+#else
+#define STM32_RCC_DIVEN_IC3             0U
+#endif
 #define STM32_RCC_DIVEN_MASK            (RCC_DIVENR_IC1EN |                 \
                                          RCC_DIVENR_IC2EN |                 \
                                          RCC_DIVENR_IC6EN |                 \
                                          RCC_DIVENR_IC11EN |                \
-                                         RCC_DIVENR_IC19EN)
-#else
-#define STM32_RCC_DIVEN_MASK            (RCC_DIVENR_IC1EN |                 \
-                                         RCC_DIVENR_IC2EN |                 \
-                                         RCC_DIVENR_IC6EN |                 \
-                                         RCC_DIVENR_IC11EN)
-#endif
+                                         STM32_RCC_DIVEN_IC19 |             \
+                                         STM32_RCC_DIVEN_IC3)
 
 /**
  * @brief   UARTs kernel clock selections.
@@ -144,6 +149,39 @@
 #define STM32_RCC_CCIPR8                                                    \
   (((uint32_t)STM32_SDMMC1SEL << RCC_CCIPR8_SDMMC1SEL_Pos) |                \
    ((uint32_t)STM32_SDMMC2SEL << RCC_CCIPR8_SDMMC2SEL_Pos))
+
+/**
+ * @brief   Kernel clock selections of the XSPIs used by the WSPI driver.
+ */
+#if STM32_XSPI1_USED || defined(__DOXYGEN__)
+#define STM32_RCC_CCIPR6_XSPI1_MASK     RCC_CCIPR6_XSPI1SEL
+#define STM32_RCC_CCIPR6_XSPI1                                              \
+  ((uint32_t)STM32_XSPI1SEL << RCC_CCIPR6_XSPI1SEL_Pos)
+#else
+#define STM32_RCC_CCIPR6_XSPI1_MASK     0U
+#define STM32_RCC_CCIPR6_XSPI1          0U
+#endif
+#if STM32_XSPI2_USED || defined(__DOXYGEN__)
+#define STM32_RCC_CCIPR6_XSPI2_MASK     RCC_CCIPR6_XSPI2SEL
+#define STM32_RCC_CCIPR6_XSPI2                                              \
+  ((uint32_t)STM32_XSPI2SEL << RCC_CCIPR6_XSPI2SEL_Pos)
+#else
+#define STM32_RCC_CCIPR6_XSPI2_MASK     0U
+#define STM32_RCC_CCIPR6_XSPI2          0U
+#endif
+#if STM32_XSPI3_USED || defined(__DOXYGEN__)
+#define STM32_RCC_CCIPR6_XSPI3_MASK     RCC_CCIPR6_XSPI3SEL
+#define STM32_RCC_CCIPR6_XSPI3                                              \
+  ((uint32_t)STM32_XSPI3SEL << RCC_CCIPR6_XSPI3SEL_Pos)
+#else
+#define STM32_RCC_CCIPR6_XSPI3_MASK     0U
+#define STM32_RCC_CCIPR6_XSPI3          0U
+#endif
+#define STM32_RCC_CCIPR6_MASK                                               \
+  (STM32_RCC_CCIPR6_XSPI1_MASK | STM32_RCC_CCIPR6_XSPI2_MASK |              \
+   STM32_RCC_CCIPR6_XSPI3_MASK)
+#define STM32_RCC_CCIPR6                                                    \
+  (STM32_RCC_CCIPR6_XSPI1 | STM32_RCC_CCIPR6_XSPI2 | STM32_RCC_CCIPR6_XSPI3)
 
 /**
  * @brief   I/O compensation fixed code: CS=1, RAPSRC=8, RANSRC=7 (ES_26).
@@ -320,6 +358,10 @@ static void hal_lld_pll1_init(void) {
   /* IC19SEL resets to PLL4 (RM0486 14.10.45), PLL1 is written here.*/
   RCC->IC19CFGR = STM32_RCC_ICCFGR(STM32_IC19_DIV);
 #endif
+#if STM32_IC3_REQUIRED
+  /* XSPI kernel clock, IC3SEL = PLL1 (RM0486 14.10.29).*/
+  RCC->IC3CFGR  = STM32_RCC_ICCFGR(STM32_IC3_DIV);
+#endif
   RCC->DIVENSR  = STM32_RCC_DIVEN_MASK;
   (void)RCC->DIVENR;
 }
@@ -365,6 +407,11 @@ static void hal_lld_clock_switch(void) {
 
   /* SDMMCs kernel clocks.*/
   RCC->CCIPR8 = (RCC->CCIPR8 & ~STM32_RCC_CCIPR8_MASK) | STM32_RCC_CCIPR8;
+
+#if STM32_XSPI1_USED || STM32_XSPI2_USED || STM32_XSPI3_USED
+  /* XSPIs kernel clocks, IC3 is already running (ES0620 ES_29).*/
+  RCC->CCIPR6 = (RCC->CCIPR6 & ~STM32_RCC_CCIPR6_MASK) | STM32_RCC_CCIPR6;
+#endif
 }
 
 #if STM32_AXISRAM3_ENABLED || STM32_AXISRAM4_ENABLED ||                     \
@@ -430,6 +477,34 @@ static void hal_lld_sdmmc_rif_init(uint32_t risup, uint32_t rimu) {
 }
 #endif
 
+#if (HAL_USE_WSPI == TRUE) || defined(__DOXYGEN__)
+/**
+ * @brief   Declares valid the I/O supplies of the XSPI ports in use.
+ * @details Port 1 is on VDDIO2 (PO, PP), port 2 on VDDIO3 (PN), RM0486
+ *          13.4 and 13.5.7. The voltage range bits VDDIOxVRSEL are not
+ *          written: the 1.8V range needs the HSLV_VDDIOx fuse (RM0486
+ *          13.9.12), without it the I/Os work in degraded mode.
+ * @note    The XSPIs need no RIF setup: they are not bus masters (RM0486
+ *          table 22) and their RISUPs (86..89) allow secure accesses at
+ *          reset (RM0486 6.3.1, 6.4.2).
+ */
+static void hal_lld_xspi_io_init(void) {
+
+  RCC->AHB4ENSR = RCC_AHB4ENSR_PWRENS;
+  (void)RCC->AHB4ENR;
+#if (STM32_WSPI_USE_XSPI1 && (STM32_WSPI_XSPI1_PORT == 1)) ||               \
+    (STM32_WSPI_USE_XSPI2 && (STM32_WSPI_XSPI2_PORT == 1)) ||               \
+    (STM32_WSPI_USE_XSPI3 && (STM32_WSPI_XSPI3_PORT == 1))
+  PWR->SVMCR3 |= PWR_SVMCR3_VDDIO2SV;
+#endif
+#if (STM32_WSPI_USE_XSPI1 && (STM32_WSPI_XSPI1_PORT == 2)) ||               \
+    (STM32_WSPI_USE_XSPI2 && (STM32_WSPI_XSPI2_PORT == 2)) ||               \
+    (STM32_WSPI_USE_XSPI3 && (STM32_WSPI_XSPI3_PORT == 2))
+  PWR->SVMCR3 |= PWR_SVMCR3_VDDIO3SV;
+#endif
+}
+#endif
+
 /*===========================================================================*/
 /* Driver interrupt handlers.                                                */
 /*===========================================================================*/
@@ -465,6 +540,11 @@ void hal_lld_init(void) {
   rccEnableAHB3(RCC_AHB3ENR_RIFSCEN, true);
   hal_lld_sdmmc_rif_init(STM32_SDMMC2_RISUP_INDEX, STM32_SDMMC2_RIMU_INDEX);
 #endif
+#endif
+
+#if HAL_USE_WSPI == TRUE
+  /* XSPI ports I/O supplies.*/
+  hal_lld_xspi_io_init();
 #endif
 
   /* NVIC initialization.*/
