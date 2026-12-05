@@ -118,6 +118,15 @@
 #define STM32_IRQ_TIM7_PRIORITY             7
 #define STM32_IRQ_TIM8_UP_PRIORITY          7
 #define STM32_IRQ_TIM8_CC_PRIORITY          7
+#define STM32_IRQ_TIM9_PRIORITY             7
+#define STM32_IRQ_TIM10_PRIORITY            7
+#define STM32_IRQ_TIM11_PRIORITY            7
+#define STM32_IRQ_TIM12_PRIORITY            7
+#define STM32_IRQ_TIM13_PRIORITY            7
+#define STM32_IRQ_TIM14_PRIORITY            7
+#define STM32_IRQ_TIM15_PRIORITY            7
+#define STM32_IRQ_TIM16_PRIORITY            7
+#define STM32_IRQ_TIM17_PRIORITY            7
 
 #define STM32_IRQ_USART1_PRIORITY           12
 #define STM32_IRQ_USART2_PRIORITY           12

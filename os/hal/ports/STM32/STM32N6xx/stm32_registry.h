@@ -18,7 +18,7 @@
  * @file    STM32N6xx/stm32_registry.h
  * @brief   STM32N6xx capabilities registry.
  * @note    Only the peripherals served by the current platform layer are
- *          described: GPIO, EXTI, TIM1..TIM8, USART/UART.
+ *          described: GPIO, EXTI, TIM1..TIM18, USART/UART.
  *
  * @addtogroup HAL
  * @{
@@ -48,6 +48,15 @@
 #define STM32_DBGMCU_TIM4_STOP()            DBGMCU->APB1LFZ1 |= DBGMCU_APB1LFZ1_DBG_TIM4_STOP
 #define STM32_DBGMCU_TIM5_STOP()            DBGMCU->APB1LFZ1 |= DBGMCU_APB1LFZ1_DBG_TIM5_STOP
 #define STM32_DBGMCU_TIM8_STOP()            DBGMCU->APB2FZ1 |= DBGMCU_APB2FZ1_DBG_TIM8_STOP
+#define STM32_DBGMCU_TIM9_STOP()            DBGMCU->APB2FZ1 |= DBGMCU_APB2FZ1_DBG_TIM9_STOP
+#define STM32_DBGMCU_TIM10_STOP()           DBGMCU->APB1LFZ1 |= DBGMCU_APB1LFZ1_DBG_TIM10_STOP
+#define STM32_DBGMCU_TIM11_STOP()           DBGMCU->APB1LFZ1 |= DBGMCU_APB1LFZ1_DBG_TIM11_STOP
+#define STM32_DBGMCU_TIM12_STOP()           DBGMCU->APB1LFZ1 |= DBGMCU_APB1LFZ1_DBG_TIM12_STOP
+#define STM32_DBGMCU_TIM13_STOP()           DBGMCU->APB1LFZ1 |= DBGMCU_APB1LFZ1_DBG_TIM13_STOP
+#define STM32_DBGMCU_TIM14_STOP()           DBGMCU->APB1LFZ1 |= DBGMCU_APB1LFZ1_DBG_TIM14_STOP
+#define STM32_DBGMCU_TIM15_STOP()           DBGMCU->APB2FZ1 |= DBGMCU_APB2FZ1_DBG_TIM15_STOP
+#define STM32_DBGMCU_TIM16_STOP()           DBGMCU->APB2FZ1 |= DBGMCU_APB2FZ1_DBG_TIM16_STOP
+#define STM32_DBGMCU_TIM17_STOP()           DBGMCU->APB2FZ1 |= DBGMCU_APB2FZ1_DBG_TIM17_STOP
 
 /*===========================================================================*/
 /* STM32N645xx, STM32N647xx, STM32N655xx, STM32N657xx.                       */
@@ -106,8 +115,10 @@
                                              RCC_AHB4ENR_GPIOPEN |          \
                                              RCC_AHB4ENR_GPIOQEN)
 
-/* TIM attributes (RM0486 table 502 for the counters size).
-   TODO(N6): TIM9..TIM18 exist on the device, they are not described yet.*/
+/* TIM attributes (RM0486 table 502 for the TIM2..TIM5 counters size, chapters
+   55, 56 and 57 for the channels of the other timers).*/
+#define STM32_TIM_MAX_CHANNELS              6
+
 #define STM32_HAS_TIM1                      TRUE
 #define STM32_TIM1_IS_32BITS                FALSE
 #define STM32_TIM1_CHANNELS                 6
@@ -140,16 +151,49 @@
 #define STM32_TIM8_IS_32BITS                FALSE
 #define STM32_TIM8_CHANNELS                 6
 
-#define STM32_HAS_TIM9                      FALSE
-#define STM32_HAS_TIM10                     FALSE
-#define STM32_HAS_TIM11                     FALSE
-#define STM32_HAS_TIM12                     FALSE
-#define STM32_HAS_TIM13                     FALSE
-#define STM32_HAS_TIM14                     FALSE
-#define STM32_HAS_TIM15                     FALSE
-#define STM32_HAS_TIM16                     FALSE
-#define STM32_HAS_TIM17                     FALSE
-#define STM32_HAS_TIM18                     FALSE
+/* TIM9..TIM14 have no DMA requests (RM0486 table 98).*/
+#define STM32_HAS_TIM9                      TRUE
+#define STM32_TIM9_IS_32BITS                FALSE
+#define STM32_TIM9_CHANNELS                 2
+
+#define STM32_HAS_TIM10                     TRUE
+#define STM32_TIM10_IS_32BITS               FALSE
+#define STM32_TIM10_CHANNELS                1
+
+#define STM32_HAS_TIM11                     TRUE
+#define STM32_TIM11_IS_32BITS               FALSE
+#define STM32_TIM11_CHANNELS                1
+
+#define STM32_HAS_TIM12                     TRUE
+#define STM32_TIM12_IS_32BITS               FALSE
+#define STM32_TIM12_CHANNELS                2
+
+#define STM32_HAS_TIM13                     TRUE
+#define STM32_TIM13_IS_32BITS               FALSE
+#define STM32_TIM13_CHANNELS                1
+
+#define STM32_HAS_TIM14                     TRUE
+#define STM32_TIM14_IS_32BITS               FALSE
+#define STM32_TIM14_CHANNELS                1
+
+#define STM32_HAS_TIM15                     TRUE
+#define STM32_TIM15_IS_32BITS               FALSE
+#define STM32_TIM15_CHANNELS                2
+
+#define STM32_HAS_TIM16                     TRUE
+#define STM32_TIM16_IS_32BITS               FALSE
+#define STM32_TIM16_CHANNELS                1
+
+#define STM32_HAS_TIM17                     TRUE
+#define STM32_TIM17_IS_32BITS               FALSE
+#define STM32_TIM17_CHANNELS                1
+
+/* TIM18 is a basic timer like TIM6 and TIM7 (RM0486 chapter 55).
+   TODO(N6): no TIMv1 driver has a TIM18 instance, it cannot be used yet.*/
+#define STM32_HAS_TIM18                     TRUE
+#define STM32_TIM18_IS_32BITS               FALSE
+#define STM32_TIM18_CHANNELS                0
+
 #define STM32_HAS_TIM19                     FALSE
 #define STM32_HAS_TIM20                     FALSE
 #define STM32_HAS_TIM21                     FALSE
