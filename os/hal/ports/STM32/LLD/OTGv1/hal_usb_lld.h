@@ -244,6 +244,15 @@
 #define rccResetOTG_HS                      rccResetUSB1_OTG_HS
 #define rccEnableOTG_HSULPI                 rccEnableUSB1_HSULPI
 #define rccDisableOTG_HSULPI                rccDisableUSB1_HSULPI
+#elif defined(STM32N6XX)
+/* OTG1 runs from its embedded HS PHY (60MHz), PHY reference HSE / 2 (24MHz),
+   the PHY setup is in usb_lld_start().*/
+#if !STM32_HSE_ENABLED || (STM32_HSECLK != 48000000U)
+#error "OTG1 requires a 48MHz HSE for its PHY reference clock"
+#endif
+#if STM32_USB_USE_OTG2
+#error "OTG2 is not supported on STM32N6xx"
+#endif
 #else
 #error "unsupported STM32 platform for OTG functionality"
 #endif
@@ -257,9 +266,11 @@
 #error "invalid STM32_USB_48MHZ_DELTA setting, it must not exceed 120000"
 #endif
 
+#if !defined(STM32N6XX)
 #if (STM32_USBCLK < (48000000 - STM32_USB_48MHZ_DELTA)) ||                  \
     (STM32_USBCLK > (48000000 + STM32_USB_48MHZ_DELTA))
 #error "the USB USBv1 driver requires a 48MHz clock"
+#endif
 #endif
 
 /*===========================================================================*/

@@ -27,13 +27,19 @@
 
 /**
  * @brief   OTG_FS FIFO memory size in words.
+ * @note    A registry can override it.
  */
+#if !defined(STM32_OTG1_FIFO_MEM_SIZE) || defined(__DOXYGEN__)
 #define STM32_OTG1_FIFO_MEM_SIZE        320
+#endif
 
 /**
  * @brief   OTG_HS FIFO memory size in words.
+ * @note    A registry can override it.
  */
+#if !defined(STM32_OTG2_FIFO_MEM_SIZE) || defined(__DOXYGEN__)
 #define STM32_OTG2_FIFO_MEM_SIZE        4096
+#endif
 
 /**
  * @brief   Host channel registers group.
@@ -428,6 +434,10 @@ typedef struct {
 /* Definitions for stepping 2.*/
 #define GCCFG_VBDEN             (1U << 21)  /**< VBUS sensing enable.       */
 #define GCCFG_PWRDWN            (1U << 16)  /**< Power down.                */
+
+/* Definitions for the cores with an embedded HS PHY (STM32N6).*/
+#define GCCFG_VBVALEXTOEN       (1U << 24)  /**< VBUS valid override enable.*/
+#define GCCFG_VBVALOVAL         (1U << 23)  /**< VBUS valid override value. */
 /** @} */
 
 /**
@@ -911,6 +921,10 @@ typedef struct {
  * @brief   OTG_HS registers block memory address.
  */
 #define OTG_HS_ADDR                 0x40040000
+#elif defined(STM32N6XX)
+/* Both are HS cores, USBD1 drives OTG1 (secure alias in secure state).*/
+#define OTG_FS_ADDR                 USB1_OTG_HS_BASE
+#define OTG_HS_ADDR                 USB2_OTG_HS_BASE
 #else
 #define OTG_FS_ADDR                 0x50000000
 #define OTG_HS_ADDR                 0x40040000

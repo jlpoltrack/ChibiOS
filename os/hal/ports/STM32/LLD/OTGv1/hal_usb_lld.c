@@ -32,7 +32,13 @@
 /* Driver local definitions.                                                 */
 /*===========================================================================*/
 
+#if defined(STM32N6XX)
+/* Embedded HS PHY: 9 is the RM0486 table 745 minimum (AHB >= 30MHz), in FS
+   too. ST's HAL uses 6 in FS, the RM value is kept.*/
+#define TRDT_VALUE_FS           9
+#else
 #define TRDT_VALUE_FS           5
+#endif
 #define TRDT_VALUE_HS           9
 
 #define EP0_MAX_INSIZE          64
@@ -51,7 +57,14 @@
 #define BOARD_OTG2_ULPI_CHIRP_DELAY_MASK 0
 #endif
 
-#if STM32_OTG_STEPPING == 1
+#if defined(STM32N6XX)
+/* No VBUS sensing (ES0620 ES_4), B-session forced valid.*/
+#define GCCFG_INIT_VALUE        (GCCFG_VBVALEXTOEN | GCCFG_VBVALOVAL)
+
+/* Timeout of the core reset waits, in microseconds.*/
+#define OTG_RESET_TIMEOUT_US    10000U
+
+#elif STM32_OTG_STEPPING == 1
 #if defined(BOARD_OTG_NOVBUSSENS)
 #define GCCFG_INIT_VALUE        (GCCFG_NOVBUSSENS | GCCFG_PWRDWN)
 #else
@@ -145,6 +158,85 @@ static const stm32_otg_params_t hsparams = {
 /* Driver local functions.                                                   */
 /*===========================================================================*/
 
+#if defined(STM32N6XX)
+#define OTG_PHY_DELAY_US(us)    osalSysPolledDelayX(OSAL_US2RTC(STM32_CORE_CK, (us)))
+
+#define OTG1_RST_MASK           (RCC_AHB5RSTR_OTG1RST | RCC_AHB5RSTR_OTGPHY1RST | \
+                                 RCC_AHB5RSTR_OTG1PHYCTLRST)
+
+/**
+ * @brief   OTG1 and PHY clocks and resets.
+ * @details RM0486 72.2.2 reset sequence, in the order of ST's STM32CubeN6
+ *          USB examples, PHY reference hse_div2_osc_ck = HSE / 2 = 24MHz.
+ */
+static void otg1_phy_start(void) {
+
+  /* PHY reference clock from hse_div2_osc_ck.*/
+  RCC->CCIPR6 = (RCC->CCIPR6 & ~RCC_CCIPR6_OTGPHY1SEL) |
+                RCC_CCIPR6_OTGPHY1CKREFSEL;
+
+  /* VDD33USB valid, USB33RDY is not waited for (ES0620 ES_35).*/
+  PWR->SVMCR3 |= PWR_SVMCR3_USB33SV;
+
+  /* Clocks on, in sleep mode too, with OTG1, PHY and PHY controller held
+     in reset.*/
+  rccEnableOTG1(true);
+  RCC->AHB5RSTSR = OTG1_RST_MASK;
+  (void)RCC->AHB5RSTR;
+  RCC->HSECFGR |= RCC_HSECFGR_HSEDIV2SEL;
+
+  /* PHY controller out of reset, then the 24MHz reference (FSEL = 010,
+     the CMSIS FSEL_2 macro is wrong).*/
+  RCC->AHB5RSTCR = RCC_AHB5RSTR_OTG1PHYCTLRST;
+  OTG_PHY_DELAY_US(1000U);
+  USB1_HS_PHYC->USBPHYC_CR = (USB1_HS_PHYC->USBPHYC_CR & ~USB_USBPHYC_CR_FSEL) |
+                             (2U << USB_USBPHYC_CR_FSEL_Pos);
+
+  /* PHY out of reset, PLL lock time (50us minimum), then the core.*/
+  RCC->AHB5RSTCR = RCC_AHB5RSTR_OTGPHY1RST;
+  OTG_PHY_DELAY_US(1000U);
+  RCC->AHB5RSTCR = RCC_AHB5RSTR_OTG1RST;
+  (void)RCC->AHB5RSTR;
+}
+
+/**
+ * @brief   OTG1 and PHY back to reset, kernel clock settings to reset values.
+ * @note    OTGPHY1CKREFSEL must be at reset value before a system reset
+ *          (ES0620 ES_28).
+ */
+static void otg1_phy_stop(void) {
+
+  RCC->AHB5RSTSR = OTG1_RST_MASK;
+  (void)RCC->AHB5RSTR;
+  rccDisableOTG1();
+  RCC->CCIPR6 &= ~RCC_CCIPR6_OTGPHY1CKREFSEL;
+  RCC->HSECFGR &= ~RCC_HSECFGR_HSEDIV2SEL;
+  PWR->SVMCR3 &= ~PWR_SVMCR3_USB33SV;
+}
+
+/* Bounded waits: the core resets only with the PHY clock running, a dead
+   PHY leaves USB down instead of hanging the system.*/
+static void otg_core_reset(USBDriver *usbp) {
+  stm32_otg_t *otgp = usbp->otg;
+
+  if (halRegWaitAllSet32X(&otgp->GRSTCTL, GRSTCTL_AHBIDL,
+                          OTG_RESET_TIMEOUT_US, NULL)) {
+    return;
+  }
+
+  /* Core reset, at least 3 PHY clocks before and after.*/
+  otgp->GRSTCTL = GRSTCTL_CSRST;
+  OTG_PHY_DELAY_US(1U);
+  if (halRegWaitAllClear32X(&otgp->GRSTCTL, GRSTCTL_CSRST,
+                            OTG_RESET_TIMEOUT_US, NULL)) {
+    return;
+  }
+  OTG_PHY_DELAY_US(1U);
+
+  (void)halRegWaitAllSet32X(&otgp->GRSTCTL, GRSTCTL_AHBIDL,
+                            OTG_RESET_TIMEOUT_US, NULL);
+}
+#else
 static void otg_core_reset(USBDriver *usbp) {
   stm32_otg_t *otgp = usbp->otg;
 
@@ -164,6 +256,7 @@ static void otg_core_reset(USBDriver *usbp) {
   while ((otgp->GRSTCTL & GRSTCTL_AHBIDL) == 0)
     ;
 }
+#endif
 
 static void otg_disable_ep(USBDriver *usbp) {
   stm32_otg_t *otgp = usbp->otg;
@@ -848,6 +941,21 @@ void usb_lld_start(USBDriver *usbp) {
 
 #if STM32_USB_USE_OTG1
     if (&USBD1 == usbp) {
+#if defined(STM32N6XX)
+      /* OTG1 and embedded PHY clocks and resets.*/
+      otg1_phy_start();
+
+      /* Enables IRQ vector.*/
+      nvicEnableVector(STM32_OTG1_NUMBER, STM32_USB_OTG1_IRQ_PRIORITY);
+
+      /* - Forced device mode.
+         - USB turn-around time = TRDT_VALUE_FS.
+         - Embedded HS PHY, there is no PHYSEL.*/
+      otgp->GUSBCFG = GUSBCFG_FDMOD | GUSBCFG_TRDT(TRDT_VALUE_FS);
+
+      /* HS core and PHY at full speed.*/
+      otgp->DCFG = 0x02200000 | DCFG_DSPD_HS_FS;
+#else
       /* OTG FS clock enable and reset.*/
       rccEnableOTG_FS(true);
       rccResetOTG_FS();
@@ -867,6 +975,7 @@ void usb_lld_start(USBDriver *usbp) {
 #if CORTEX_ENABLE_WFI_IDLE == TRUE
       // enable USB with WFI
       rccDisableUSB2_HSULPI();
+#endif
 #endif
     }
 #endif
@@ -994,7 +1103,11 @@ void usb_lld_stop(USBDriver *usbp) {
 #if STM32_USB_USE_OTG1
     if (&USBD1 == usbp) {
       nvicDisableVector(STM32_OTG1_NUMBER);
+#if defined(STM32N6XX)
+      otg1_phy_stop();
+#else
       rccDisableOTG_FS();
+#endif
     }
 #endif
 
