@@ -42,6 +42,14 @@
 #define STM32_DMA3_CLBAR_LBA_MASK       (0xFFFFU << STM32_DMA3_CLBAR_LBA_POS)
 #define STM32_DMA3_CLBAR_LBA(n)         ((n) << STM32_DMA3_CLBAR_LBA_POS)
 
+#if defined(DMA_CCIDCFGR_SCID) || defined(__DOXYGEN__)
+/* Only in units with compartments support (HPDMA).*/
+#define STM32_DMA3_CCIDCFGR_CFEN        DMA_CCIDCFGR_CFEN
+#define STM32_DMA3_CCIDCFGR_SCID_POS    DMA_CCIDCFGR_SCID_Pos
+#define STM32_DMA3_CCIDCFGR_SCID_MASK   (7U << STM32_DMA3_CCIDCFGR_SCID_POS)
+#define STM32_DMA3_CCIDCFGR_SCID(n)     ((n) << STM32_DMA3_CCIDCFGR_SCID_POS)
+#endif
+
 #define STM32_DMA3_CFCR_TOF             DMA_CFCR_TOF
 #define STM32_DMA3_CFCR_SUSPF           DMA_CFCR_SUSPF
 #define STM32_DMA3_CFCR_USEF            DMA_CFCR_USEF
@@ -141,7 +149,7 @@
 #define STM32_DMA3_CTR2_TRIGPOL_RISING  STM32_DMA3_CTR2_TRIGPOL(1U)
 #define STM32_DMA3_CTR2_TRIGPOL_FALLING STM32_DMA3_CTR2_TRIGPOL(2U)
 #define STM32_DMA3_CTR2_TRIGSEL_POS     DMA_CTR2_TRIGSEL_Pos
-#define STM32_DMA3_CTR2_TRIGSEL_MASK    (0x3FU << STM32_DMA3_CTR2_TRIGSEL_POS)
+#define STM32_DMA3_CTR2_TRIGSEL_MASK    DMA_CTR2_TRIGSEL_Msk
 #define STM32_DMA3_CTR2_TRIGSEL(n)      ((n) << STM32_DMA3_CTR2_TRIGSEL_POS)
 #define STM32_DMA3_CTR2_TRIGM_POS       DMA_CTR2_TRIGM_Pos
 #define STM32_DMA3_CTR2_TRIGM_MASK      (3U << STM32_DMA3_CTR2_TRIGM_POS)
@@ -265,19 +273,50 @@
 #define STM32_DMA31_CHANNEL5       STM32_DMA3_CHANNEL(5)
 #define STM32_DMA31_CHANNEL6       STM32_DMA3_CHANNEL(6)
 #define STM32_DMA31_CHANNEL7       STM32_DMA3_CHANNEL(7)
-#define STM32_DMA32_CHANNEL0       STM32_DMA3_CHANNEL(8)
-#define STM32_DMA32_CHANNEL1       STM32_DMA3_CHANNEL(9)
-#define STM32_DMA32_CHANNEL2       STM32_DMA3_CHANNEL(10)
-#define STM32_DMA32_CHANNEL3       STM32_DMA3_CHANNEL(11)
-#define STM32_DMA32_CHANNEL4       STM32_DMA3_CHANNEL(12)
-#define STM32_DMA32_CHANNEL5       STM32_DMA3_CHANNEL(13)
-#define STM32_DMA32_CHANNEL6       STM32_DMA3_CHANNEL(14)
-#define STM32_DMA32_CHANNEL7       STM32_DMA3_CHANNEL(15)
+#define STM32_DMA31_CHANNEL8       STM32_DMA3_CHANNEL(8)
+#define STM32_DMA31_CHANNEL9       STM32_DMA3_CHANNEL(9)
+#define STM32_DMA31_CHANNEL10      STM32_DMA3_CHANNEL(10)
+#define STM32_DMA31_CHANNEL11      STM32_DMA3_CHANNEL(11)
+#define STM32_DMA31_CHANNEL12      STM32_DMA3_CHANNEL(12)
+#define STM32_DMA31_CHANNEL13      STM32_DMA3_CHANNEL(13)
+#define STM32_DMA31_CHANNEL14      STM32_DMA3_CHANNEL(14)
+#define STM32_DMA31_CHANNEL15      STM32_DMA3_CHANNEL(15)
+
+/* DMA32 identifiers follow the DMA31 ones whatever the DMA31 size is.*/
+#define STM32_DMA32_CHANNEL(ch)                                             \
+  STM32_DMA3_CHANNEL(STM32_DMA3_CHANNEL_ID(2U, ch))
+
+#define STM32_DMA32_CHANNEL0      STM32_DMA32_CHANNEL(0U)
+#define STM32_DMA32_CHANNEL1       STM32_DMA32_CHANNEL(1U)
+#define STM32_DMA32_CHANNEL2       STM32_DMA32_CHANNEL(2U)
+#define STM32_DMA32_CHANNEL3       STM32_DMA32_CHANNEL(3U)
+#define STM32_DMA32_CHANNEL4       STM32_DMA32_CHANNEL(4U)
+#define STM32_DMA32_CHANNEL5       STM32_DMA32_CHANNEL(5U)
+#define STM32_DMA32_CHANNEL6       STM32_DMA32_CHANNEL(6U)
+#define STM32_DMA32_CHANNEL7       STM32_DMA32_CHANNEL(7U)
+#define STM32_DMA32_CHANNEL8       STM32_DMA32_CHANNEL(8U)
+#define STM32_DMA32_CHANNEL9       STM32_DMA32_CHANNEL(9U)
+#define STM32_DMA32_CHANNEL10      STM32_DMA32_CHANNEL(10U)
+#define STM32_DMA32_CHANNEL11      STM32_DMA32_CHANNEL(11U)
+#define STM32_DMA32_CHANNEL12      STM32_DMA32_CHANNEL(12U)
+#define STM32_DMA32_CHANNEL13      STM32_DMA32_CHANNEL(13U)
+#define STM32_DMA32_CHANNEL14      STM32_DMA32_CHANNEL(14U)
+#define STM32_DMA32_CHANNEL15      STM32_DMA32_CHANNEL(15U)
 /** @} */
 
 /*===========================================================================*/
 /* Driver pre-compile time settings.                                         */
 /*===========================================================================*/
+
+/**
+ * @brief   Secure and privileged channels.
+ * @details If set to @p TRUE then channels are made secure and privileged
+ *          when allocated and all transfers are secure on both sides.
+ * @note    The code must run in secure and privileged state.
+ */
+#if !defined(STM32_DMA3_SECURE_MODE) || defined(__DOXYGEN__)
+#define STM32_DMA3_SECURE_MODE              FALSE
+#endif
 
 /*===========================================================================*/
 /* Derived constants and error checks.                                       */
@@ -291,12 +330,37 @@
 #error "STM32_DMA32_NUM_CHANNELS not defined in registry"
 #endif
 
-#if (STM32_DMA31_NUM_CHANNELS < 0) || (STM32_DMA31_NUM_CHANNELS > 8)
+#if (STM32_DMA31_NUM_CHANNELS < 0) || (STM32_DMA31_NUM_CHANNELS > 16)
 #error "unsupported channels configuration"
 #endif
 
-#if (STM32_DMA32_NUM_CHANNELS < 0) || (STM32_DMA32_NUM_CHANNELS > 8)
+#if (STM32_DMA32_NUM_CHANNELS < 0) || (STM32_DMA32_NUM_CHANNELS > 16)
 #error "unsupported channels configuration"
+#endif
+
+/* Channels of FIFO sizes 3 and 5 are optional in registry (HPDMA only).*/
+#if !defined(STM32_DMA31_MASK_FIFO3)
+#define STM32_DMA31_MASK_FIFO3              0x00000000U
+#endif
+#if !defined(STM32_DMA31_MASK_FIFO5_2D)
+#define STM32_DMA31_MASK_FIFO5_2D           0x00000000U
+#endif
+#if !defined(STM32_DMA32_MASK_FIFO3)
+#define STM32_DMA32_MASK_FIFO3              0x00000000U
+#endif
+#if !defined(STM32_DMA32_MASK_FIFO5_2D)
+#define STM32_DMA32_MASK_FIFO5_2D           0x00000000U
+#endif
+
+#if (STM32_DMA3_SECURE_MODE == TRUE) || defined(__DOXYGEN__)
+/**
+ * @brief   CTR1 security bits applied to all transfers.
+ * @note    To be added to CTR1 values loaded from linked-list items.
+ */
+#define STM32_DMA3_CTR1_SECURE                                              \
+  (STM32_DMA3_CTR1_SSEC | STM32_DMA3_CTR1_DSEC)
+#else
+#define STM32_DMA3_CTR1_SECURE              0U
 #endif
 
 /**
@@ -348,16 +412,28 @@
   (STM32_DMA31_MASK_FIFO4_2D | STM32_DMA32_MASK_FIFO4_2D)
 
 /**
+ * @brief   Any FIFO3 channel on any DMA3.
+ */
+#define STM32_DMA3_MASK_FIFO3                                               \
+  (STM32_DMA31_MASK_FIFO3 | STM32_DMA32_MASK_FIFO3)
+
+/**
+ * @brief   Any FIFO5_2D channel on any DMA3.
+ */
+#define STM32_DMA3_MASK_FIFO5_2D                                            \
+  (STM32_DMA31_MASK_FIFO5_2D | STM32_DMA32_MASK_FIFO5_2D)
+
+/**
  * @brief   Any non-2D channel on DMA31.
  */
 #define STM32_DMA31_MASK_FIFOX                                              \
-  (STM32_DMA31_MASK_FIFO2 | STM32_DMA31_MASK_FIFO4)
+  (STM32_DMA31_MASK_FIFO2 | STM32_DMA31_MASK_FIFO3 | STM32_DMA31_MASK_FIFO4)
 
 /**
  * @brief   Any non-2D channel on DMA32.
  */
 #define STM32_DMA32_MASK_FIFOX                                              \
-  (STM32_DMA32_MASK_FIFO2 | STM32_DMA32_MASK_FIFO4)
+  (STM32_DMA32_MASK_FIFO2 | STM32_DMA32_MASK_FIFO3 | STM32_DMA32_MASK_FIFO4)
 
 /**
  * @brief   Any non-2D channel on any DMA3.
@@ -369,13 +445,15 @@
  * @brief   Any channel on DMA31.
  */
 #define STM32_DMA31_MASK_ANY                                                \
-  (STM32_DMA31_MASK_FIFO2 | STM32_DMA31_MASK_FIFO4 | STM32_DMA31_MASK_FIFO4_2D)
+  (STM32_DMA31_MASK_FIFOX | STM32_DMA31_MASK_FIFO4_2D |                     \
+   STM32_DMA31_MASK_FIFO5_2D)
 
 /**
  * @brief   Any channel on DMA32.
  */
 #define STM32_DMA32_MASK_ANY                                                \
-  (STM32_DMA32_MASK_FIFO2 | STM32_DMA32_MASK_FIFO4 | STM32_DMA32_MASK_FIFO4_2D)
+  (STM32_DMA32_MASK_FIFOX | STM32_DMA32_MASK_FIFO4_2D |                     \
+   STM32_DMA32_MASK_FIFO5_2D)
 
 /**
  * @brief   Any channel on any DMA3.
@@ -426,6 +504,9 @@ extern uint32_t __dma3_base__;
 extern "C" {
 #endif
   void dma3Init(void);
+#if (STM32_DMA3_SECURE_MODE == TRUE) && defined(STM32_DMA31_RIF_INDEX)
+  void dma3RIFInit(void);
+#endif
   const stm32_dma3_channel_t *dma3ChannelAllocI(uint32_t cmask,
                                                 uint32_t irqprio,
                                                 stm32_dma3isr_t func,
@@ -470,7 +551,7 @@ void dma3ChannelSetupTransfer(const stm32_dma3_channel_t *dmachp,
   DMA_Channel_TypeDef *chp = dmachp->channel;
 
   chp->CCR  = cr;
-  chp->CTR1 = tr1;
+  chp->CTR1 = tr1 | STM32_DMA3_CTR1_SECURE;
   chp->CTR2 = tr2;
   chp->CBR1 = br1;
   chp->CSAR = (uint32_t)sar;
@@ -505,7 +586,7 @@ void dma3ChannelSetupTransfer2D(const stm32_dma3_channel_t *dmachp,
   DMA_Channel_TypeDef *chp = dmachp->channel;
 
   chp->CCR  = cr;
-  chp->CTR1 = tr1;
+  chp->CTR1 = tr1 | STM32_DMA3_CTR1_SECURE;
   chp->CTR2 = tr2;
   chp->CBR1 = br1;
   chp->CSAR = (uint32_t)sar;
@@ -624,7 +705,7 @@ void dma3ChannelSetMode(const stm32_dma3_channel_t *dmachp,
   DMA_Channel_TypeDef *chp = dmachp->channel;
 
   chp->CCR  = cr;
-  chp->CTR1 = tr1;
+  chp->CTR1 = tr1 | STM32_DMA3_CTR1_SECURE;
   chp->CTR2 = tr2;
   chp->CLLR = llr;
 }
