@@ -53,6 +53,13 @@
 #define STM32_TIM16_SUPPRESS_ISR
 #define STM32_TIM17_SUPPRESS_ISR
 
+#define STM32_SPI1_SUPPRESS_ISR
+#define STM32_SPI2_SUPPRESS_ISR
+#define STM32_SPI3_SUPPRESS_ISR
+#define STM32_SPI4_SUPPRESS_ISR
+#define STM32_SPI5_SUPPRESS_ISR
+#define STM32_SPI6_SUPPRESS_ISR
+
 #define STM32_USART1_SUPPRESS_ISR
 #define STM32_USART2_SUPPRESS_ISR
 #define STM32_USART3_SUPPRESS_ISR
@@ -108,6 +115,27 @@
 #define STM32_EXTI15_NUMBER                 35
 
 /*
+ * I2C units.
+ */
+#define STM32_I2C1_EV_HANDLER               Vector1D0
+#define STM32_I2C1_ER_HANDLER               Vector1D4
+#define STM32_I2C2_EV_HANDLER               Vector1D8
+#define STM32_I2C2_ER_HANDLER               Vector1DC
+#define STM32_I2C3_EV_HANDLER               Vector1E0
+#define STM32_I2C3_ER_HANDLER               Vector1E4
+#define STM32_I2C4_EV_HANDLER               Vector1E8
+#define STM32_I2C4_ER_HANDLER               Vector1EC
+
+#define STM32_I2C1_EV_NUMBER                100
+#define STM32_I2C1_ER_NUMBER                101
+#define STM32_I2C2_EV_NUMBER                102
+#define STM32_I2C2_ER_NUMBER                103
+#define STM32_I2C3_EV_NUMBER                104
+#define STM32_I2C3_ER_NUMBER                105
+#define STM32_I2C4_EV_NUMBER                106
+#define STM32_I2C4_ER_NUMBER                107
+
+/*
  * TIM units.
  */
 #define STM32_TIM1_BRK_HANDLER              Vector200
@@ -159,6 +187,23 @@
 #define STM32_TIM16_NUMBER                  133
 #define STM32_TIM17_NUMBER                  134
 #define STM32_TIM18_NUMBER                  135
+
+/*
+ * SPI units.
+ */
+#define STM32_SPI1_HANDLER                  Vector2A4
+#define STM32_SPI2_HANDLER                  Vector2A8
+#define STM32_SPI3_HANDLER                  Vector2AC
+#define STM32_SPI4_HANDLER                  Vector2B0
+#define STM32_SPI5_HANDLER                  Vector2B4
+#define STM32_SPI6_HANDLER                  Vector2B8
+
+#define STM32_SPI1_NUMBER                   153
+#define STM32_SPI2_NUMBER                   154
+#define STM32_SPI3_NUMBER                   155
+#define STM32_SPI4_NUMBER                   156
+#define STM32_SPI5_NUMBER                   157
+#define STM32_SPI6_NUMBER                   158
 
 /*
  * USART/UART units.

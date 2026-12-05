@@ -18,7 +18,7 @@
  * @file    STM32N6xx/stm32_registry.h
  * @brief   STM32N6xx capabilities registry.
  * @note    Only the peripherals served by the current platform layer are
- *          described: GPIO, EXTI, TIM1..TIM18, USART/UART.
+ *          described: GPIO, EXTI, I2C, SPI, TIM1..TIM18, USART/UART.
  *
  * @addtogroup HAL
  * @{
@@ -86,6 +86,13 @@
    the GPIO index by address is 13..16.*/
 #define STM32_EXTI_PORT_INDEX(n)            (((n) >= 13U) ? ((n) - 5U) : (n))
 
+/* I2C attributes.*/
+#define STM32_I2C_SINGLE_IRQ                FALSE
+#define STM32_HAS_I2C1                      TRUE
+#define STM32_HAS_I2C2                      TRUE
+#define STM32_HAS_I2C3                      TRUE
+#define STM32_HAS_I2C4                      TRUE
+
 /* GPIO attributes.*/
 #define STM32_HAS_GPIOA                     TRUE
 #define STM32_HAS_GPIOB                     TRUE
@@ -114,6 +121,27 @@
                                              RCC_AHB4ENR_GPIOOEN |          \
                                              RCC_AHB4ENR_GPIOPEN |          \
                                              RCC_AHB4ENR_GPIOQEN)
+
+/* SPI attributes (RM0486 table 657).
+   SPI4 and SPI5 frames are limited to 16 bits, as the "not full feature"
+   instances of other families.*/
+#define STM32_HAS_SPI1                      TRUE
+#define STM32_SPI1_FULL_FEATURE             TRUE
+
+#define STM32_HAS_SPI2                      TRUE
+#define STM32_SPI2_FULL_FEATURE             TRUE
+
+#define STM32_HAS_SPI3                      TRUE
+#define STM32_SPI3_FULL_FEATURE             TRUE
+
+#define STM32_HAS_SPI4                      TRUE
+#define STM32_SPI4_FULL_FEATURE             FALSE
+
+#define STM32_HAS_SPI5                      TRUE
+#define STM32_SPI5_FULL_FEATURE             FALSE
+
+#define STM32_HAS_SPI6                      TRUE
+#define STM32_SPI6_FULL_FEATURE             TRUE
 
 /* TIM attributes (RM0486 table 502 for the TIM2..TIM5 counters size, chapters
    55, 56 and 57 for the channels of the other timers).*/

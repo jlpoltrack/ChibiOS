@@ -88,6 +88,32 @@
    ((uint32_t)STM32_LPUART1SEL << RCC_CCIPR14_LPUART1SEL_Pos))
 
 /**
+ * @brief   I2Cs kernel clock selections.
+ */
+#define STM32_RCC_CCIPR4_MASK                                               \
+  (RCC_CCIPR4_I2C1SEL | RCC_CCIPR4_I2C2SEL | RCC_CCIPR4_I2C3SEL |           \
+   RCC_CCIPR4_I2C4SEL)
+#define STM32_RCC_CCIPR4                                                    \
+  (((uint32_t)STM32_I2C1SEL << RCC_CCIPR4_I2C1SEL_Pos) |                    \
+   ((uint32_t)STM32_I2C2SEL << RCC_CCIPR4_I2C2SEL_Pos) |                    \
+   ((uint32_t)STM32_I2C3SEL << RCC_CCIPR4_I2C3SEL_Pos) |                    \
+   ((uint32_t)STM32_I2C4SEL << RCC_CCIPR4_I2C4SEL_Pos))
+
+/**
+ * @brief   SPIs kernel clock selections.
+ */
+#define STM32_RCC_CCIPR9_MASK                                               \
+  (RCC_CCIPR9_SPI1SEL | RCC_CCIPR9_SPI2SEL | RCC_CCIPR9_SPI3SEL |           \
+   RCC_CCIPR9_SPI4SEL | RCC_CCIPR9_SPI5SEL | RCC_CCIPR9_SPI6SEL)
+#define STM32_RCC_CCIPR9                                                    \
+  (((uint32_t)STM32_SPI1SEL << RCC_CCIPR9_SPI1SEL_Pos) |                    \
+   ((uint32_t)STM32_SPI2SEL << RCC_CCIPR9_SPI2SEL_Pos) |                    \
+   ((uint32_t)STM32_SPI3SEL << RCC_CCIPR9_SPI3SEL_Pos) |                    \
+   ((uint32_t)STM32_SPI4SEL << RCC_CCIPR9_SPI4SEL_Pos) |                    \
+   ((uint32_t)STM32_SPI5SEL << RCC_CCIPR9_SPI5SEL_Pos) |                    \
+   ((uint32_t)STM32_SPI6SEL << RCC_CCIPR9_SPI6SEL_Pos))
+
+/**
  * @brief   I/O compensation fixed code: CS=1, RAPSRC=8, RANSRC=7 (ES_26).
  */
 #define STM32_SYSCFG_CCCR_FIXED         0x00000287U
@@ -290,6 +316,10 @@ static void hal_lld_clock_switch(void) {
   /* UARTs kernel clocks.*/
   RCC->CCIPR13 = STM32_RCC_CCIPR13;
   RCC->CCIPR14 = (RCC->CCIPR14 & ~STM32_RCC_CCIPR14_MASK) | STM32_RCC_CCIPR14;
+
+  /* I2Cs and SPIs kernel clocks.*/
+  RCC->CCIPR4 = (RCC->CCIPR4 & ~STM32_RCC_CCIPR4_MASK) | STM32_RCC_CCIPR4;
+  RCC->CCIPR9 = (RCC->CCIPR9 & ~STM32_RCC_CCIPR9_MASK) | STM32_RCC_CCIPR9;
 }
 
 #if STM32_AXISRAM3_ENABLED || STM32_AXISRAM4_ENABLED ||                     \

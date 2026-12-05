@@ -110,6 +110,9 @@
 #define STM32_SYSBCLK_MAX       400000000U
 #define STM32_HCLK_MAX          200000000U
 #define STM32_UARTCLK_MAX       100000000U
+#define STM32_I2CCLK_MAX        100000000U
+#define STM32_SPI1236CLK_MAX    200000000U
+#define STM32_SPI45CLK_MAX      133000000U
 /** @} */
 
 /**
@@ -175,6 +178,38 @@
 #define STM32_UARTSEL_LSE       4U
 #define STM32_UARTSEL_MSI       5U
 #define STM32_UARTSEL_HSI       6U
+/** @} */
+
+/**
+ * @name    I2Cs kernel clock sources (RM0486 14.10.53)
+ * @note    Only PCLK and HSI are handled by this driver.
+ * @{
+ */
+#define STM32_I2CSEL_PCLK       0U
+#define STM32_I2CSEL_PER        1U
+#define STM32_I2CSEL_IC10       2U
+#define STM32_I2CSEL_IC15       3U
+#define STM32_I2CSEL_MSI        4U
+#define STM32_I2CSEL_HSI        5U
+/** @} */
+
+/**
+ * @name    SPIs kernel clock sources (RM0486 14.10.58)
+ * @note    Only PCLK and HSI are handled by this driver, the values 2, 3
+ *          and 6 select different clocks depending on the SPI.
+ * @{
+ */
+#define STM32_SPISEL_PCLK       0U
+#define STM32_SPISEL_PER        1U
+#define STM32_SPISEL_MSI        4U
+#define STM32_SPISEL_HSI        5U
+/** @} */
+
+/**
+ * @name    HAL driver selection
+ * @{
+ */
+#define HAL_LLD_SELECT_SPI_V2   TRUE
 /** @} */
 
 /*===========================================================================*/
@@ -367,6 +402,48 @@
 #endif
 #if !defined(STM32_LPUART1SEL) || defined(__DOXYGEN__)
 #define STM32_LPUART1SEL            STM32_UARTSEL_HSI
+#endif
+
+/**
+ * @brief   I2Cs kernel clock sources.
+ * @note    HSI (64MHz) is below the 100MHz kernel clock limit and above
+ *          the 10MHz needed in Fast-mode (ES0620 I2C ES_7).
+ */
+#if !defined(STM32_I2C1SEL) || defined(__DOXYGEN__)
+#define STM32_I2C1SEL               STM32_I2CSEL_HSI
+#endif
+#if !defined(STM32_I2C2SEL) || defined(__DOXYGEN__)
+#define STM32_I2C2SEL               STM32_I2CSEL_HSI
+#endif
+#if !defined(STM32_I2C3SEL) || defined(__DOXYGEN__)
+#define STM32_I2C3SEL               STM32_I2CSEL_HSI
+#endif
+#if !defined(STM32_I2C4SEL) || defined(__DOXYGEN__)
+#define STM32_I2C4SEL               STM32_I2CSEL_HSI
+#endif
+
+/**
+ * @brief   SPIs kernel clock sources.
+ * @note    PCLK exceeds the 133MHz SPI4/SPI5 kernel clock limit at full
+ *          speed, HSI is valid for all and gives exact power of 2 rates.
+ */
+#if !defined(STM32_SPI1SEL) || defined(__DOXYGEN__)
+#define STM32_SPI1SEL               STM32_SPISEL_HSI
+#endif
+#if !defined(STM32_SPI2SEL) || defined(__DOXYGEN__)
+#define STM32_SPI2SEL               STM32_SPISEL_HSI
+#endif
+#if !defined(STM32_SPI3SEL) || defined(__DOXYGEN__)
+#define STM32_SPI3SEL               STM32_SPISEL_HSI
+#endif
+#if !defined(STM32_SPI4SEL) || defined(__DOXYGEN__)
+#define STM32_SPI4SEL               STM32_SPISEL_HSI
+#endif
+#if !defined(STM32_SPI5SEL) || defined(__DOXYGEN__)
+#define STM32_SPI5SEL               STM32_SPISEL_HSI
+#endif
+#if !defined(STM32_SPI6SEL) || defined(__DOXYGEN__)
+#define STM32_SPI6SEL               STM32_SPISEL_HSI
 #endif
 
 /**
@@ -716,6 +793,108 @@
     (STM32_USART10CLK > STM32_UARTCLK_MAX) ||                               \
     (STM32_LPUART1CLK > STM32_UARTCLK_MAX)
 #error "UART kernel clock above maximum rated frequency (STM32_UARTCLK_MAX)"
+#endif
+
+/*
+ * I2Cs kernel clocks, PCLK is pclk1 for all (RM0486 14.10.53).
+ */
+#if STM32_I2C1SEL == STM32_I2CSEL_PCLK
+#define STM32_I2C1CLK               STM32_PCLK1
+#elif STM32_I2C1SEL == STM32_I2CSEL_HSI
+#define STM32_I2C1CLK               STM32_HSICLK
+#else
+#error "invalid or unsupported STM32_I2C1SEL value specified"
+#endif
+
+#if STM32_I2C2SEL == STM32_I2CSEL_PCLK
+#define STM32_I2C2CLK               STM32_PCLK1
+#elif STM32_I2C2SEL == STM32_I2CSEL_HSI
+#define STM32_I2C2CLK               STM32_HSICLK
+#else
+#error "invalid or unsupported STM32_I2C2SEL value specified"
+#endif
+
+#if STM32_I2C3SEL == STM32_I2CSEL_PCLK
+#define STM32_I2C3CLK               STM32_PCLK1
+#elif STM32_I2C3SEL == STM32_I2CSEL_HSI
+#define STM32_I2C3CLK               STM32_HSICLK
+#else
+#error "invalid or unsupported STM32_I2C3SEL value specified"
+#endif
+
+#if STM32_I2C4SEL == STM32_I2CSEL_PCLK
+#define STM32_I2C4CLK               STM32_PCLK1
+#elif STM32_I2C4SEL == STM32_I2CSEL_HSI
+#define STM32_I2C4CLK               STM32_HSICLK
+#else
+#error "invalid or unsupported STM32_I2C4SEL value specified"
+#endif
+
+#if (STM32_I2C1CLK > STM32_I2CCLK_MAX) || (STM32_I2C2CLK > STM32_I2CCLK_MAX) || \
+    (STM32_I2C3CLK > STM32_I2CCLK_MAX) || (STM32_I2C4CLK > STM32_I2CCLK_MAX)
+#error "I2C kernel clock above maximum rated frequency (STM32_I2CCLK_MAX)"
+#endif
+
+/*
+ * SPIs kernel clocks (RM0486 14.10.58).
+ */
+#if STM32_SPI1SEL == STM32_SPISEL_PCLK
+#define STM32_SPI1CLK               STM32_PCLK2
+#elif STM32_SPI1SEL == STM32_SPISEL_HSI
+#define STM32_SPI1CLK               STM32_HSICLK
+#else
+#error "invalid or unsupported STM32_SPI1SEL value specified"
+#endif
+
+#if STM32_SPI2SEL == STM32_SPISEL_PCLK
+#define STM32_SPI2CLK               STM32_PCLK1
+#elif STM32_SPI2SEL == STM32_SPISEL_HSI
+#define STM32_SPI2CLK               STM32_HSICLK
+#else
+#error "invalid or unsupported STM32_SPI2SEL value specified"
+#endif
+
+#if STM32_SPI3SEL == STM32_SPISEL_PCLK
+#define STM32_SPI3CLK               STM32_PCLK1
+#elif STM32_SPI3SEL == STM32_SPISEL_HSI
+#define STM32_SPI3CLK               STM32_HSICLK
+#else
+#error "invalid or unsupported STM32_SPI3SEL value specified"
+#endif
+
+#if STM32_SPI4SEL == STM32_SPISEL_PCLK
+#define STM32_SPI4CLK               STM32_PCLK2
+#elif STM32_SPI4SEL == STM32_SPISEL_HSI
+#define STM32_SPI4CLK               STM32_HSICLK
+#else
+#error "invalid or unsupported STM32_SPI4SEL value specified"
+#endif
+
+#if STM32_SPI5SEL == STM32_SPISEL_PCLK
+#define STM32_SPI5CLK               STM32_PCLK2
+#elif STM32_SPI5SEL == STM32_SPISEL_HSI
+#define STM32_SPI5CLK               STM32_HSICLK
+#else
+#error "invalid or unsupported STM32_SPI5SEL value specified"
+#endif
+
+#if STM32_SPI6SEL == STM32_SPISEL_PCLK
+#define STM32_SPI6CLK               STM32_PCLK4
+#elif STM32_SPI6SEL == STM32_SPISEL_HSI
+#define STM32_SPI6CLK               STM32_HSICLK
+#else
+#error "invalid or unsupported STM32_SPI6SEL value specified"
+#endif
+
+#if (STM32_SPI1CLK > STM32_SPI1236CLK_MAX) ||                               \
+    (STM32_SPI2CLK > STM32_SPI1236CLK_MAX) ||                               \
+    (STM32_SPI3CLK > STM32_SPI1236CLK_MAX) ||                               \
+    (STM32_SPI6CLK > STM32_SPI1236CLK_MAX)
+#error "SPI kernel clock above maximum rated frequency (STM32_SPI1236CLK_MAX)"
+#endif
+
+#if (STM32_SPI4CLK > STM32_SPI45CLK_MAX) || (STM32_SPI5CLK > STM32_SPI45CLK_MAX)
+#error "SPI kernel clock above maximum rated frequency (STM32_SPI45CLK_MAX)"
 #endif
 
 /* AXISRAM3..6 are clocked by sysd (IC11), RM0486 10.4.*/

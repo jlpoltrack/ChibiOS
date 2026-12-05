@@ -68,6 +68,18 @@
 #include "stm32_exti14.inc"
 #include "stm32_exti15.inc"
 
+#include "stm32_i2c1.inc"
+#include "stm32_i2c2.inc"
+#include "stm32_i2c3.inc"
+#include "stm32_i2c4.inc"
+
+#include "stm32_spi1.inc"
+#include "stm32_spi2.inc"
+#include "stm32_spi3.inc"
+#include "stm32_spi4.inc"
+#include "stm32_spi5.inc"
+#include "stm32_spi6.inc"
+
 #include "stm32_tim1.inc"
 #include "stm32_tim2.inc"
 #include "stm32_tim3.inc"
@@ -126,6 +138,18 @@ void irqInit(void) {
   exti14_irq_init();
   exti15_irq_init();
 
+  i2c1_irq_init();
+  i2c2_irq_init();
+  i2c3_irq_init();
+  i2c4_irq_init();
+
+  spi1_irq_init();
+  spi2_irq_init();
+  spi3_irq_init();
+  spi4_irq_init();
+  spi5_irq_init();
+  spi6_irq_init();
+
   tim1_irq_init();
   tim2_irq_init();
   tim3_irq_init();
@@ -180,6 +204,18 @@ void irqDeinit(void) {
   exti13_irq_deinit();
   exti14_irq_deinit();
   exti15_irq_deinit();
+
+  i2c1_irq_deinit();
+  i2c2_irq_deinit();
+  i2c3_irq_deinit();
+  i2c4_irq_deinit();
+
+  spi1_irq_deinit();
+  spi2_irq_deinit();
+  spi3_irq_deinit();
+  spi4_irq_deinit();
+  spi5_irq_deinit();
+  spi6_irq_deinit();
 
   tim1_irq_deinit();
   tim2_irq_deinit();
