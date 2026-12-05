@@ -45,6 +45,10 @@
 #undef GPIOI
 #undef GPIOJ
 #undef GPIOK
+#undef GPION
+#undef GPIOO
+#undef GPIOP
+#undef GPIOQ
 
 /**
  * @name    GPIO ports definitions
@@ -61,6 +65,10 @@
 #define GPIOI                           ((stm32_gpio_t *)GPIOI_BASE)
 #define GPIOJ                           ((stm32_gpio_t *)GPIOJ_BASE)
 #define GPIOK                           ((stm32_gpio_t *)GPIOK_BASE)
+#define GPION                           ((stm32_gpio_t *)GPION_BASE)
+#define GPIOO                           ((stm32_gpio_t *)GPIOO_BASE)
+#define GPIOP                           ((stm32_gpio_t *)GPIOP_BASE)
+#define GPIOQ                           ((stm32_gpio_t *)GPIOQ_BASE)
 /** @} */
 
 /*===========================================================================*/

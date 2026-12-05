@@ -304,6 +304,17 @@ typedef uint32_t iopadid_t;
 #define IOPORT11        GPIOK
 #endif
 
+/**
+ * @brief   GPIO ports N..Q identifiers.
+ * @note    Only the STM32N6xx registry defines these ports.
+ */
+#if defined(STM32_HAS_GPION) || defined(__DOXYGEN__)
+#define IOPORT14        GPION
+#define IOPORT15        GPIOO
+#define IOPORT16        GPIOP
+#define IOPORT17        GPIOQ
+#endif
+
 /*===========================================================================*/
 /* Implementation, some of the following macros could be implemented as      */
 /* functions, if so please put them in pal_lld.c.                            */
