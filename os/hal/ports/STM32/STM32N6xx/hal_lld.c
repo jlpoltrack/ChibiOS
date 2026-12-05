@@ -99,8 +99,9 @@
 /**
  * @brief   CMSIS system core clock variable.
  * @note    It is declared in system_stm32n6xx.h.
+ * @note    Initialized data: the clock setup runs before crt0 clears .bss.
  */
-uint32_t SystemCoreClock;
+uint32_t SystemCoreClock = STM32_CPUCLK;
 
 /*===========================================================================*/
 /* Driver local variables.                                                   */
