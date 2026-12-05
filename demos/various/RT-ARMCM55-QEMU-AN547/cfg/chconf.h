@@ -790,6 +790,15 @@
 }
 
 /**
+ * @brief   Stack overflow hook, non-fatal as in ArduPilot (main.c counts it).
+ * @details Called by ports with a software stack check at context switch.
+ */
+#define CH_CFG_STACK_OVERFLOW_HOOK(tp) {                                    \
+  extern void demo_stack_overflow(thread_t *otp);                           \
+  demo_stack_overflow(tp);                                                  \
+}
+
+/**
  * @brief   Trace hook.
  * @details This hook is invoked each time a new record is written in the
  *          trace buffer.

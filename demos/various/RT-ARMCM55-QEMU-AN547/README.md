@@ -17,6 +17,8 @@ DBG="-DCH_DBG_STATISTICS=TRUE -DCH_DBG_SYSTEM_STATE_CHECK=TRUE -DCH_DBG_ENABLE_C
 make USE_SMART_BUILD=no BUILDDIR=./build-dbg UDEFS="$DBG" UADEFS="$DBG"
 ```
 
+ArduPilot's configuration also adds `-DPORT_ENABLE_THREAD_PSPLIM=FALSE -DPORT_USE_FPU_FAST_SWITCHING=1`: no hardware stack limit, a software check at each switch instead. With that and `CH_DBG_ENABLE_STACK_CHECK`, the demo also overflows a thread's stack on purpose and expects the non-fatal `CH_CFG_STACK_OVERFLOW_HOOK` (counted in `main.c`) on both the preemption and the voluntary switch path, and no false report during the suites.
+
 Needs `arm-none-eabi-gcc` with Cortex-M55 support (GCC 10+) and `qemu-system-arm` (Homebrew `qemu`). Debug with `-s` added to the QEMU line and `arm-none-eabi-gdb -ex "target remote :1234"`; a kernel halt reason is in `ch0.dbg.panic_msg`.
 
 ## Layout
@@ -34,6 +36,7 @@ Needs `arm-none-eabi-gcc` with Cortex-M55 support (GCC 10+) and `qemu-system-arm
 | ARMv8-M-ML-ALT | default (FPU fast switching 3) | pass |
 | ARMv8-M-ML-ALT | debug options + FILL_THREADS | pass |
 | ARMv8-M-ML-ALT | debug options, `PORT_USE_FPU_FAST_SWITCHING=1` | pass |
+| ARMv8-M-ML-ALT | ArduPilot configuration (debug options, FPU mode 1, `PORT_ENABLE_THREAD_PSPLIM=FALSE`) | pass, overflow hook fires once per path |
 
 The Makefile sets `CRT0_FPDSCR_INIT=0x00040000` (LTPSIZE=4, required on Armv8.1-M); the ALT port does the same itself for `CORTEX_MODEL 55`.
 

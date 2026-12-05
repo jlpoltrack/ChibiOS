@@ -110,6 +110,73 @@ static bool fpu_context_test(void) {
   return fpu_failed || (f < 1.2213f) || (f > 1.2215f);
 }
 
+/* Non-fatal stack overflow hook (see chconf.h): counts and continues.*/
+static volatile unsigned ovf_hits;
+static thread_t * volatile ovf_last;
+void demo_stack_overflow(thread_t *otp) {
+  ovf_hits++;
+  ovf_last = otp;
+}
+
+#if (PORT_ENABLE_THREAD_PSPLIM == FALSE) && (CH_DBG_ENABLE_STACK_CHECK == TRUE)
+/* Overflow test: a 256-byte stack using 512 bytes; the pad below the
+   working area absorbs the overflow.*/
+static struct {
+  uint8_t pad[1024];
+  stkalign_t wa[THD_WORKING_AREA_SIZE(256) / sizeof (stkalign_t)];
+} ovf_area __attribute__((aligned(32)));
+
+static THD_FUNCTION(OvfThread, arg) {
+  volatile uint8_t big[512];
+
+  for (unsigned i = 0U; i < sizeof (big); i++) {
+    big[i] = (uint8_t)i;
+  }
+  if (arg == NULL) {
+    /* Spin so that main preempts this thread (PendSV path).*/
+    systime_t start = chVTGetSystemTimeX();
+    while (chTimeDiffX(start, chVTGetSystemTimeX()) < TIME_MS2I(5)) {
+    }
+  }
+  else {
+    /* Voluntary switch (port_switch path).*/
+    chThdSleepMilliseconds(1);
+  }
+  (void)big[0];
+}
+
+static bool stack_overflow_test(void) {
+  thread_t *tp;
+  unsigned preempt_hits, sleep_hits;
+  bool ok;
+
+  /* No false reports from the test suites run before this.*/
+  if (ovf_hits != 0U) {
+    semihost_puts("Stack overflow hook: false report\r\n");
+    return true;
+  }
+  tp = chThdCreateStatic(ovf_area.wa, sizeof (ovf_area.wa), NORMALPRIO - 1,
+                         OvfThread, NULL);
+  chThdSleepMilliseconds(2);
+  chThdWait(tp);
+  preempt_hits = ovf_hits;
+  ok = (preempt_hits > 0U) && (ovf_last == tp);
+
+  tp = chThdCreateStatic(ovf_area.wa, sizeof (ovf_area.wa), NORMALPRIO - 1,
+                         OvfThread, (void *)1);
+  chThdWait(tp);
+  sleep_hits = ovf_hits - preempt_hits;
+  ok = ok && (sleep_hits > 0U) && (ovf_last == tp);
+
+  semihost_puts("Stack overflow hook: preempted ");
+  semihost_puthex(preempt_hits);
+  semihost_puts(", sleeping ");
+  semihost_puthex(sleep_hits);
+  semihost_puts(ok ? " (OK)\r\n" : " (FAILED)\r\n");
+  return !ok;
+}
+#endif
+
 int main(void) {
   bool failed;
   uint32_t fpdscr;
@@ -139,6 +206,10 @@ int main(void) {
   else {
     semihost_puts("FPU context test: OK\r\n");
   }
+
+#if (PORT_ENABLE_THREAD_PSPLIM == FALSE) && (CH_DBG_ENABLE_STACK_CHECK == TRUE)
+  failed |= stack_overflow_test();
+#endif
 
   semihost_puts(failed ? "RESULT: FAIL\r\n" : "RESULT: PASS\r\n");
   semihost_exit(failed ? 1 : 0);
