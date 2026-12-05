@@ -1,0 +1,193 @@
+/*
+    ChibiOS - Copyright (C) 2006-2026 Giovanni Di Sirio.
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+*/
+
+/**
+ * @file    STM32N6xx/stm32_isr.h
+ * @brief   STM32N6xx ISR handler header.
+ * @note    Vector numbers are the IRQn values of stm32n657xx.h, handler
+ *          names are the vector table offsets, (16 + number) * 4.
+ *
+ * @addtogroup STM32N6xx_ISR
+ * @{
+ */
+
+#ifndef STM32_ISR_H
+#define STM32_ISR_H
+
+/*===========================================================================*/
+/* Driver constants.                                                         */
+/*===========================================================================*/
+
+/**
+ * @name    ISRs suppressed in standard drivers
+ * @{
+ */
+#define STM32_TIM1_SUPPRESS_ISR
+#define STM32_TIM2_SUPPRESS_ISR
+#define STM32_TIM3_SUPPRESS_ISR
+#define STM32_TIM4_SUPPRESS_ISR
+#define STM32_TIM5_SUPPRESS_ISR
+#define STM32_TIM6_SUPPRESS_ISR
+#define STM32_TIM7_SUPPRESS_ISR
+#define STM32_TIM8_SUPPRESS_ISR
+
+#define STM32_USART1_SUPPRESS_ISR
+#define STM32_USART2_SUPPRESS_ISR
+#define STM32_USART3_SUPPRESS_ISR
+#define STM32_UART4_SUPPRESS_ISR
+#define STM32_UART5_SUPPRESS_ISR
+#define STM32_USART6_SUPPRESS_ISR
+#define STM32_UART7_SUPPRESS_ISR
+#define STM32_UART8_SUPPRESS_ISR
+#define STM32_UART9_SUPPRESS_ISR
+#define STM32_USART10_SUPPRESS_ISR
+#define STM32_LPUART1_SUPPRESS_ISR
+/** @} */
+
+/**
+ * @name    ISR names and numbers
+ * @{
+ */
+/*
+ * EXTI unit.
+ */
+#define STM32_EXTI0_HANDLER                 Vector90
+#define STM32_EXTI1_HANDLER                 Vector94
+#define STM32_EXTI2_HANDLER                 Vector98
+#define STM32_EXTI3_HANDLER                 Vector9C
+#define STM32_EXTI4_HANDLER                 VectorA0
+#define STM32_EXTI5_HANDLER                 VectorA4
+#define STM32_EXTI6_HANDLER                 VectorA8
+#define STM32_EXTI7_HANDLER                 VectorAC
+#define STM32_EXTI8_HANDLER                 VectorB0
+#define STM32_EXTI9_HANDLER                 VectorB4
+#define STM32_EXTI10_HANDLER                VectorB8
+#define STM32_EXTI11_HANDLER                VectorBC
+#define STM32_EXTI12_HANDLER                VectorC0
+#define STM32_EXTI13_HANDLER                VectorC4
+#define STM32_EXTI14_HANDLER                VectorC8
+#define STM32_EXTI15_HANDLER                VectorCC
+
+#define STM32_EXTI0_NUMBER                  20
+#define STM32_EXTI1_NUMBER                  21
+#define STM32_EXTI2_NUMBER                  22
+#define STM32_EXTI3_NUMBER                  23
+#define STM32_EXTI4_NUMBER                  24
+#define STM32_EXTI5_NUMBER                  25
+#define STM32_EXTI6_NUMBER                  26
+#define STM32_EXTI7_NUMBER                  27
+#define STM32_EXTI8_NUMBER                  28
+#define STM32_EXTI9_NUMBER                  29
+#define STM32_EXTI10_NUMBER                 30
+#define STM32_EXTI11_NUMBER                 31
+#define STM32_EXTI12_NUMBER                 32
+#define STM32_EXTI13_NUMBER                 33
+#define STM32_EXTI14_NUMBER                 34
+#define STM32_EXTI15_NUMBER                 35
+
+/*
+ * TIM units.
+ */
+#define STM32_TIM1_BRK_HANDLER              Vector200
+#define STM32_TIM1_UP_HANDLER               Vector204
+#define STM32_TIM1_TRGCO_HANDLER            Vector208
+#define STM32_TIM1_CC_HANDLER               Vector20C
+#define STM32_TIM2_HANDLER                  Vector210
+#define STM32_TIM3_HANDLER                  Vector214
+#define STM32_TIM4_HANDLER                  Vector218
+#define STM32_TIM5_HANDLER                  Vector21C
+#define STM32_TIM6_HANDLER                  Vector220
+#define STM32_TIM7_HANDLER                  Vector224
+#define STM32_TIM8_BRK_HANDLER              Vector228
+#define STM32_TIM8_UP_HANDLER               Vector22C
+#define STM32_TIM8_TRGCO_HANDLER            Vector230
+#define STM32_TIM8_CC_HANDLER               Vector234
+
+#define STM32_TIM1_BRK_NUMBER               112
+#define STM32_TIM1_UP_NUMBER                113
+#define STM32_TIM1_TRGCO_NUMBER             114
+#define STM32_TIM1_CC_NUMBER                115
+#define STM32_TIM2_NUMBER                   116
+#define STM32_TIM3_NUMBER                   117
+#define STM32_TIM4_NUMBER                   118
+#define STM32_TIM5_NUMBER                   119
+#define STM32_TIM6_NUMBER                   120
+#define STM32_TIM7_NUMBER                   121
+#define STM32_TIM8_BRK_NUMBER               122
+#define STM32_TIM8_UP_NUMBER                123
+#define STM32_TIM8_TRGCO_NUMBER             124
+#define STM32_TIM8_CC_NUMBER                125
+
+/*
+ * USART/UART units.
+ */
+#define STM32_USART1_HANDLER                Vector2BC
+#define STM32_USART2_HANDLER                Vector2C0
+#define STM32_USART3_HANDLER                Vector2C4
+#define STM32_UART4_HANDLER                 Vector2C8
+#define STM32_UART5_HANDLER                 Vector2CC
+#define STM32_USART6_HANDLER                Vector2D0
+#define STM32_UART7_HANDLER                 Vector2D4
+#define STM32_UART8_HANDLER                 Vector2D8
+#define STM32_UART9_HANDLER                 Vector2DC
+#define STM32_USART10_HANDLER               Vector2E0
+#define STM32_LPUART1_HANDLER               Vector2E4
+
+#define STM32_USART1_NUMBER                 159
+#define STM32_USART2_NUMBER                 160
+#define STM32_USART3_NUMBER                 161
+#define STM32_UART4_NUMBER                  162
+#define STM32_UART5_NUMBER                  163
+#define STM32_USART6_NUMBER                 164
+#define STM32_UART7_NUMBER                  165
+#define STM32_UART8_NUMBER                  166
+#define STM32_UART9_NUMBER                  167
+#define STM32_USART10_NUMBER                168
+#define STM32_LPUART1_NUMBER                169
+/** @} */
+
+/*===========================================================================*/
+/* Driver pre-compile time settings.                                         */
+/*===========================================================================*/
+
+/*===========================================================================*/
+/* Derived constants and error checks.                                       */
+/*===========================================================================*/
+
+/*===========================================================================*/
+/* Driver data structures and types.                                         */
+/*===========================================================================*/
+
+/*===========================================================================*/
+/* Driver macros.                                                            */
+/*===========================================================================*/
+
+/*===========================================================================*/
+/* External declarations.                                                    */
+/*===========================================================================*/
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+  void irqInit(void);
+  void irqDeinit(void);
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* STM32_ISR_H */
+
+/** @} */

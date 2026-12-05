@@ -76,6 +76,8 @@
 *** 21.11.5 ***
 - NEW: STM32U0xx support.
 - NEW: STM32U3xx support.
+- NEW: STM32N6xx initial support (STM32N657, image in RAM, GPIO, EXTI,
+       serial, system tick). Builds only, not yet run on hardware.
 - FIX: Fixed OSLIB Jobs Queues: return JOB_NULL descriptors to the free pool
        (bug #1304).
 - FIX: Fixed serialize ref duplication and harden dynamic object size

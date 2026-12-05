@@ -30,6 +30,12 @@
 /* Driver local definitions.                                                 */
 /*===========================================================================*/
 
+/* EXTICR port code from the GPIO index by address, a registry overrides it
+   where the two differ (STM32N6xx ports N..Q).*/
+#if !defined(STM32_EXTI_PORT_INDEX)
+#define STM32_EXTI_PORT_INDEX(n)            ((n) & 0xFU)
+#endif
+
 /*===========================================================================*/
 /* Driver exported variables.                                                */
 /*===========================================================================*/
@@ -165,7 +171,7 @@ void _pal_lld_enablepadevent(ioportid_t port,
 
   /* Port index is obtained assuming that GPIO ports are placed at regular
      0x400 intervals in memory space. So far this is true for all devices.*/
-  portidx = (((uint32_t)port - (uint32_t)GPIOA) >> 10U) & 0xFU;
+  portidx = STM32_EXTI_PORT_INDEX(((uint32_t)port - (uint32_t)GPIOA) >> 10U);
 
   /* Index and mask of the CR register to be used.*/
   cridx  = (uint32_t)pad >> 2U;
@@ -223,7 +229,7 @@ void _pal_lld_disablepadevent(ioportid_t port, iopadid_t pad) {
 
     /* Port index is obtained assuming that GPIO ports are placed at regular
        0x400 intervals in memory space. So far this is true for all devices.*/
-    portidx = (((uint32_t)port - (uint32_t)GPIOA) >> 10U) & 0xFU;
+    portidx = STM32_EXTI_PORT_INDEX(((uint32_t)port - (uint32_t)GPIOA) >> 10U);
 
     /* Index and mask of the CR register to be used.*/
     cridx  = (uint32_t)pad >> 2U;
