@@ -114,6 +114,7 @@
 #define STM32_SPI1236CLK_MAX    200000000U
 #define STM32_SPI45CLK_MAX      133000000U
 #define STM32_ADCCLK_MAX        70000000U   /* DS14791 table 98.            */
+#define STM32_FDCANCLK_MAX      150000000U
 /** @} */
 
 /**
@@ -217,6 +218,17 @@
 #define STM32_ADC12SEL_IC8      3U
 #define STM32_ADC12SEL_MSI      4U
 #define STM32_ADC12SEL_HSI      5U
+/** @} */
+
+/**
+ * @name    FDCAN kernel clock sources (RM0486 14.10.52)
+ * @note    Only PCLK1 and IC19 are handled by this driver.
+ * @{
+ */
+#define STM32_FDCANSEL_PCLK     0U
+#define STM32_FDCANSEL_PER      1U
+#define STM32_FDCANSEL_IC19     2U
+#define STM32_FDCANSEL_HSE      3U
 /** @} */
 
 /**
@@ -477,6 +489,22 @@
 #endif
 
 /**
+ * @brief   IC19 divider (1..256), PLL1 to ic19_ck.
+ * @note    PLL1 / 15 = 80MHz, the FDCAN clock of other STM32 ports.
+ */
+#if !defined(STM32_IC19_DIV) || defined(__DOXYGEN__)
+#define STM32_IC19_DIV              15
+#endif
+
+/**
+ * @brief   FDCAN kernel clock source.
+ * @note    IC19 does not depend on the bus clock settings.
+ */
+#if !defined(STM32_FDCANSEL) || defined(__DOXYGEN__)
+#define STM32_FDCANSEL              STM32_FDCANSEL_IC19
+#endif
+
+/**
  * @brief   AXISRAM3..AXISRAM6 enable switches.
  * @note    These RAMs are in shutdown after reset (RM0486 10.4).
  */
@@ -605,11 +633,15 @@
 #if (STM32_IC11_DIV < 1) || (STM32_IC11_DIV > 256)
 #error "invalid STM32_IC11_DIV value specified"
 #endif
+#if (STM32_IC19_DIV < 1) || (STM32_IC19_DIV > 256)
+#error "invalid STM32_IC19_DIV value specified"
+#endif
 
 #define STM32_IC1CLK                (STM32_PLL1CLK / STM32_IC1_DIV)
 #define STM32_IC2CLK                (STM32_PLL1CLK / STM32_IC2_DIV)
 #define STM32_IC6CLK                (STM32_PLL1CLK / STM32_IC6_DIV)
 #define STM32_IC11CLK               (STM32_PLL1CLK / STM32_IC11_DIV)
+#define STM32_IC19CLK               (STM32_PLL1CLK / STM32_IC19_DIV)
 
 /**
  * @brief   CPU clock frequency.
@@ -948,6 +980,24 @@
 
 #define STM32_ADC1_CLOCK            STM32_ADC12CLK
 #define STM32_ADC2_CLOCK            STM32_ADC12CLK
+
+/*
+ * FDCAN kernel clock (RM0486 14.10.52), common to FDCAN1..3.
+ */
+#if STM32_FDCANSEL == STM32_FDCANSEL_PCLK
+#define STM32_FDCANCLK              STM32_PCLK1
+#elif STM32_FDCANSEL == STM32_FDCANSEL_IC19
+#define STM32_FDCANCLK              STM32_IC19CLK
+#if !STM32_PLL1_ENABLED
+#error "PLL1 not enabled, required by STM32_FDCANSEL"
+#endif
+#else
+#error "invalid or unsupported STM32_FDCANSEL value specified"
+#endif
+
+#if STM32_FDCANCLK > STM32_FDCANCLK_MAX
+#error "FDCAN kernel clock above maximum rated frequency (STM32_FDCANCLK_MAX)"
+#endif
 
 /* AXISRAM3..6 are clocked by sysd (IC11), RM0486 10.4.*/
 #if (STM32_AXISRAM3_ENABLED || STM32_AXISRAM4_ENABLED ||                    \

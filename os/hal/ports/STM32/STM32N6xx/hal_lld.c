@@ -61,12 +61,20 @@
   (((uint32_t)(div) - 1U) << RCC_IC1CFGR_IC1INT_Pos)
 
 /**
- * @brief   Dividers feeding the CPU and buses clock switches.
+ * @brief   Dividers feeding the CPU and buses clock switches, IC19 if used.
  */
+#if (STM32_FDCANSEL == STM32_FDCANSEL_IC19) || defined(__DOXYGEN__)
+#define STM32_RCC_DIVEN_MASK            (RCC_DIVENR_IC1EN |                 \
+                                         RCC_DIVENR_IC2EN |                 \
+                                         RCC_DIVENR_IC6EN |                 \
+                                         RCC_DIVENR_IC11EN |                \
+                                         RCC_DIVENR_IC19EN)
+#else
 #define STM32_RCC_DIVEN_MASK            (RCC_DIVENR_IC1EN |                 \
                                          RCC_DIVENR_IC2EN |                 \
                                          RCC_DIVENR_IC6EN |                 \
                                          RCC_DIVENR_IC11EN)
+#endif
 
 /**
  * @brief   UARTs kernel clock selections.
@@ -121,6 +129,12 @@
 #define STM32_RCC_CCIPR1                                                    \
   (((uint32_t)STM32_ADC12SEL << RCC_CCIPR1_ADC12SEL_Pos) |                  \
    ((uint32_t)(STM32_ADC12PRE - 1U) << RCC_CCIPR1_ADCPRE_Pos))
+
+/**
+ * @brief   FDCAN kernel clock selection.
+ */
+#define STM32_RCC_CCIPR3                                                    \
+  ((uint32_t)STM32_FDCANSEL << RCC_CCIPR3_FDCANSEL_Pos)
 
 /**
  * @brief   I/O compensation fixed code: CS=1, RAPSRC=8, RANSRC=7 (ES_26).
@@ -293,6 +307,10 @@ static void hal_lld_pll1_init(void) {
   RCC->IC2CFGR  = STM32_RCC_ICCFGR(STM32_IC2_DIV);
   RCC->IC6CFGR  = STM32_RCC_ICCFGR(STM32_IC6_DIV);
   RCC->IC11CFGR = STM32_RCC_ICCFGR(STM32_IC11_DIV);
+#if STM32_FDCANSEL == STM32_FDCANSEL_IC19
+  /* IC19SEL resets to PLL4 (RM0486 14.10.45), PLL1 is written here.*/
+  RCC->IC19CFGR = STM32_RCC_ICCFGR(STM32_IC19_DIV);
+#endif
   RCC->DIVENSR  = STM32_RCC_DIVEN_MASK;
   (void)RCC->DIVENR;
 }
@@ -332,6 +350,9 @@ static void hal_lld_clock_switch(void) {
 
   /* ADC12 kernel clock.*/
   RCC->CCIPR1 = (RCC->CCIPR1 & ~STM32_RCC_CCIPR1_MASK) | STM32_RCC_CCIPR1;
+
+  /* FDCAN kernel clock, IC19 is already running (ES0620 ES_29).*/
+  RCC->CCIPR3 = (RCC->CCIPR3 & ~RCC_CCIPR3_FDCANSEL) | STM32_RCC_CCIPR3;
 }
 
 #if STM32_AXISRAM3_ENABLED || STM32_AXISRAM4_ENABLED ||                     \

@@ -60,7 +60,8 @@
 #define STM32_IC2_DIV                       3
 #define STM32_IC6_DIV                       4
 #define STM32_IC11_DIV                      3
-#define STM32_CPUSW                         STM32_CPUSW_IC1
+#define STM32_IC19_DIV                      15
+#define STM32_CPUSW                        STM32_CPUSW_IC1
 #define STM32_SYSSW                         STM32_SYSSW_IC2_IC6_IC11
 #define STM32_HPRE                          STM32_HPRE_DIV2
 #define STM32_TIMPRE                        STM32_TIMPRE_DIV1
@@ -91,6 +92,7 @@
 #define STM32_SPI6SEL                       STM32_SPISEL_HSI
 #define STM32_ADC12SEL                      STM32_ADC12SEL_HSI
 #define STM32_ADC12PRE                      2U
+#define STM32_FDCANSEL                      STM32_FDCANSEL_IC19
 
 /*
  * Memory settings, AXISRAM3..6 are off after reset.

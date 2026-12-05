@@ -122,6 +122,23 @@
 #define STM32_EXTI15_NUMBER                 35
 
 /*
+ * FDCAN units.
+ */
+#define STM32_FDCAN1_IT0_HANDLER            Vector310
+#define STM32_FDCAN1_IT1_HANDLER            Vector314
+#define STM32_FDCAN2_IT0_HANDLER            Vector318
+#define STM32_FDCAN2_IT1_HANDLER            Vector31C
+#define STM32_FDCAN3_IT0_HANDLER            Vector320
+#define STM32_FDCAN3_IT1_HANDLER            Vector324
+
+#define STM32_FDCAN1_IT0_NUMBER             180
+#define STM32_FDCAN1_IT1_NUMBER             181
+#define STM32_FDCAN2_IT0_NUMBER             182
+#define STM32_FDCAN2_IT1_NUMBER             183
+#define STM32_FDCAN3_IT0_NUMBER             184
+#define STM32_FDCAN3_IT1_NUMBER             185
+
+/*
  * I2C units.
  */
 #define STM32_I2C1_EV_HANDLER               Vector1D0
