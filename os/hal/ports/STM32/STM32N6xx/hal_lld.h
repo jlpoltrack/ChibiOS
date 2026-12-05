@@ -113,6 +113,7 @@
 #define STM32_I2CCLK_MAX        100000000U
 #define STM32_SPI1236CLK_MAX    200000000U
 #define STM32_SPI45CLK_MAX      133000000U
+#define STM32_ADCCLK_MAX        70000000U   /* DS14791 table 98.            */
 /** @} */
 
 /**
@@ -203,6 +204,19 @@
 #define STM32_SPISEL_PER        1U
 #define STM32_SPISEL_MSI        4U
 #define STM32_SPISEL_HSI        5U
+/** @} */
+
+/**
+ * @name    ADC12 kernel clock sources (RM0486 14.10.50)
+ * @note    Only HCLK and HSI are handled by this driver.
+ * @{
+ */
+#define STM32_ADC12SEL_HCLK     0U
+#define STM32_ADC12SEL_PER      1U
+#define STM32_ADC12SEL_IC7      2U
+#define STM32_ADC12SEL_IC8      3U
+#define STM32_ADC12SEL_MSI      4U
+#define STM32_ADC12SEL_HSI      5U
 /** @} */
 
 /**
@@ -444,6 +458,22 @@
 #endif
 #if !defined(STM32_SPI6SEL) || defined(__DOXYGEN__)
 #define STM32_SPI6SEL               STM32_SPISEL_HSI
+#endif
+
+/**
+ * @brief   ADC12 kernel clock source.
+ * @note    HSI does not depend on the bus clock settings.
+ */
+#if !defined(STM32_ADC12SEL) || defined(__DOXYGEN__)
+#define STM32_ADC12SEL              STM32_ADC12SEL_HSI
+#endif
+
+/**
+ * @brief   ADC12 kernel clock divider, 1..256 (RCC_CCIPR1 ADCPRE + 1).
+ * @note    HSI / 2 = 32MHz, half the 70MHz limit.
+ */
+#if !defined(STM32_ADC12PRE) || defined(__DOXYGEN__)
+#define STM32_ADC12PRE              2U
 #endif
 
 /**
@@ -896,6 +926,28 @@
 #if (STM32_SPI4CLK > STM32_SPI45CLK_MAX) || (STM32_SPI5CLK > STM32_SPI45CLK_MAX)
 #error "SPI kernel clock above maximum rated frequency (STM32_SPI45CLK_MAX)"
 #endif
+
+/*
+ * ADC12 kernel clock (RM0486 14.10.50), hclk1 is HCLK.
+ */
+#if (STM32_ADC12PRE < 1U) || (STM32_ADC12PRE > 256U)
+#error "invalid STM32_ADC12PRE value specified"
+#endif
+
+#if STM32_ADC12SEL == STM32_ADC12SEL_HCLK
+#define STM32_ADC12CLK              (STM32_HCLK / STM32_ADC12PRE)
+#elif STM32_ADC12SEL == STM32_ADC12SEL_HSI
+#define STM32_ADC12CLK              (STM32_HSICLK / STM32_ADC12PRE)
+#else
+#error "invalid or unsupported STM32_ADC12SEL value specified"
+#endif
+
+#if STM32_ADC12CLK > STM32_ADCCLK_MAX
+#error "ADC kernel clock above maximum rated frequency (STM32_ADCCLK_MAX)"
+#endif
+
+#define STM32_ADC1_CLOCK            STM32_ADC12CLK
+#define STM32_ADC2_CLOCK            STM32_ADC12CLK
 
 /* AXISRAM3..6 are clocked by sysd (IC11), RM0486 10.4.*/
 #if (STM32_AXISRAM3_ENABLED || STM32_AXISRAM4_ENABLED ||                    \

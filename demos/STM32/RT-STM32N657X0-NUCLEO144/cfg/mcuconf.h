@@ -89,6 +89,8 @@
 #define STM32_SPI4SEL                       STM32_SPISEL_HSI
 #define STM32_SPI5SEL                       STM32_SPISEL_HSI
 #define STM32_SPI6SEL                       STM32_SPISEL_HSI
+#define STM32_ADC12SEL                      STM32_ADC12SEL_HSI
+#define STM32_ADC12PRE                      2U
 
 /*
  * Memory settings, AXISRAM3..6 are off after reset.
@@ -167,6 +169,20 @@
  * The DMA channels are made secure and privileged like the CPU.
  */
 #define STM32_DMA3_SECURE_MODE              TRUE
+
+/*
+ * ADC driver system settings.
+ */
+#define STM32_ADC_COMPACT_SAMPLES           FALSE
+#define STM32_ADC_USE_ADC1                  FALSE
+#define STM32_ADC_USE_ADC2                  FALSE
+#define STM32_ADC_ADC1_DMA_PRIORITY         2
+#define STM32_ADC_ADC2_DMA_PRIORITY         2
+#define STM32_ADC_ADC1_DMA_IRQ_PRIORITY     5
+#define STM32_ADC_ADC2_DMA_IRQ_PRIORITY     5
+#define STM32_ADC_ADC12_IRQ_PRIORITY        5
+#define STM32_ADC_ADC1_DMA3_CHANNEL         STM32_DMA3_MASK_FIFO2
+#define STM32_ADC_ADC2_DMA3_CHANNEL         STM32_DMA3_MASK_FIFO2
 
 /*
  * I2C driver system settings.

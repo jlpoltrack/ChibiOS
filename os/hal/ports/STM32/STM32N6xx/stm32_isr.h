@@ -78,6 +78,13 @@
  * @{
  */
 /*
+ * ADC unit, one vector for ADC1 and ADC2.
+ */
+#define STM32_ADC12_HANDLER                 VectorF8
+
+#define STM32_ADC12_NUMBER                  46
+
+/*
  * EXTI unit.
  */
 #define STM32_EXTI0_HANDLER                 Vector90

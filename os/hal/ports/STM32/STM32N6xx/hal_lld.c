@@ -114,6 +114,15 @@
    ((uint32_t)STM32_SPI6SEL << RCC_CCIPR9_SPI6SEL_Pos))
 
 /**
+ * @brief   ADC12 kernel clock selection and divider.
+ */
+#define STM32_RCC_CCIPR1_MASK                                               \
+  (RCC_CCIPR1_ADC12SEL | RCC_CCIPR1_ADCPRE)
+#define STM32_RCC_CCIPR1                                                    \
+  (((uint32_t)STM32_ADC12SEL << RCC_CCIPR1_ADC12SEL_Pos) |                  \
+   ((uint32_t)(STM32_ADC12PRE - 1U) << RCC_CCIPR1_ADCPRE_Pos))
+
+/**
  * @brief   I/O compensation fixed code: CS=1, RAPSRC=8, RANSRC=7 (ES_26).
  */
 #define STM32_SYSCFG_CCCR_FIXED         0x00000287U
@@ -320,6 +329,9 @@ static void hal_lld_clock_switch(void) {
   /* I2Cs and SPIs kernel clocks.*/
   RCC->CCIPR4 = (RCC->CCIPR4 & ~STM32_RCC_CCIPR4_MASK) | STM32_RCC_CCIPR4;
   RCC->CCIPR9 = (RCC->CCIPR9 & ~STM32_RCC_CCIPR9_MASK) | STM32_RCC_CCIPR9;
+
+  /* ADC12 kernel clock.*/
+  RCC->CCIPR1 = (RCC->CCIPR1 & ~STM32_RCC_CCIPR1_MASK) | STM32_RCC_CCIPR1;
 }
 
 #if STM32_AXISRAM3_ENABLED || STM32_AXISRAM4_ENABLED ||                     \

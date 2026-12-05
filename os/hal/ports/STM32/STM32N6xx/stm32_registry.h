@@ -65,6 +65,12 @@
 #if defined(STM32N645xx) || defined(STM32N647xx) ||                         \
     defined(STM32N655xx) || defined(STM32N657xx) || defined(__DOXYGEN__)
 
+/* ADC attributes (RM0486 Table 238), ADC1 and ADC2 share one IRQ.*/
+#define STM32_HAS_ADC1                      TRUE
+#define STM32_HAS_ADC2                      TRUE
+#define STM32_HAS_ADC3                      FALSE
+#define STM32_HAS_ADC4                      FALSE
+
 /* DMA attributes.
    GPDMA1 and HPDMA1 are described in a separate file added with the DMA
    driver (branch n6-dma), without it the platform has no DMA.*/

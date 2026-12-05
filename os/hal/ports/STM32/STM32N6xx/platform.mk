@@ -21,10 +21,16 @@ endif
 
 HALCONF := $(strip $(shell cat $(HALCONFDIR)/halconf.h | egrep -e "\#define"))
 
+ifneq ($(findstring HAL_USE_ADC TRUE,$(HALCONF)),)
+PLATFORMSRC += $(CHIBIOS)/os/hal/ports/STM32/STM32N6xx/hal_adc_lld.c
+endif
 else
+PLATFORMSRC += $(CHIBIOS)/os/hal/ports/STM32/STM32N6xx/hal_adc_lld.c
 endif
 
 # Drivers compatible with the platform.
+# The ADC driver is platform-local (hal_adc_lld.c above): ADCv7 (U3) has the
+# ADC regulator and a hardware calibration this ADC lacks.
 # DMA3v1 is usable only with stm32_dma_registry.h (see stm32_registry.h).
 include $(CHIBIOS)/os/hal/ports/STM32/LLD/DMA3v1/driver.mk
 include $(CHIBIOS)/os/hal/ports/STM32/LLD/EXTIv1/driver.mk
