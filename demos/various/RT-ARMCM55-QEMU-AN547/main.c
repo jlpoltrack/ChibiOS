@@ -118,7 +118,8 @@ void demo_stack_overflow(thread_t *otp) {
   ovf_last = otp;
 }
 
-#if (PORT_ENABLE_THREAD_PSPLIM == FALSE) && (CH_DBG_ENABLE_STACK_CHECK == TRUE)
+#if defined(PORT_ENABLE_THREAD_PSPLIM) && (PORT_ENABLE_THREAD_PSPLIM == FALSE) && \
+    (CH_DBG_ENABLE_STACK_CHECK == TRUE)
 /* Overflow test: a 256-byte stack using 512 bytes; the pad below the
    working area absorbs the overflow.*/
 static struct {
@@ -177,6 +178,237 @@ static bool stack_overflow_test(void) {
 }
 #endif
 
+/* PMSAv8 MPU test: region 12 (non-cacheable RAM) and region 13 (read-only,
+   execute-never RAM) are active during the suites, the checks run after.
+   Needs the ARM-common mpu_v8m.h helpers (ALT port, not the TZ port).*/
+#if defined(MPU_V8M_H)
+#define MPU_TEST_NC_REGION     MPU_REGION_12
+#define MPU_TEST_RO_REGION      MPU_REGION_13
+#define MPU_TEST_ATTR_NC        2U              /* MAIR0 ATTR2: non-cacheable.*/
+#define MPU_TEST_MMFSR          (0x02U | 0x80U) /* DACCVIOL | MMARVALID.*/
+
+_Static_assert(MPU_REGION_8 == 8U && MPU_REGION_9 == 9U &&
+               MPU_REGION_10 == 10U && MPU_REGION_11 == 11U &&
+               MPU_REGION_12 == 12U && MPU_REGION_13 == 13U &&
+               MPU_REGION_14 == 14U && MPU_REGION_15 == 15U,
+               "MPU_REGION_8..15 values");
+
+static uint8_t mpu_nc_buf[64] __attribute__((aligned(32)));
+static uint8_t mpu_ro_buf[32] __attribute__((aligned(32)));
+static uint32_t mpu_nc_rbar, mpu_nc_rlar, mpu_ro_rbar, mpu_ro_rlar;
+static bool mpu_ready;
+
+static volatile bool mm_expected;
+static volatile uint32_t mm_hits, mm_mmfsr, mm_mmfar, mm_len;
+
+/* Records the MemManage fault and skips the faulting instruction; frame is
+   the stacked exception frame, frame[6] the PC.*/
+void demo_memmanage(uint32_t *frame) {
+  uint16_t op = *(const uint16_t *)frame[6];
+
+  mm_mmfsr = SCB->CFSR & 0xFFU;
+  mm_mmfar = SCB->MMFAR;
+  mm_hits++;
+  SCB->CFSR = mm_mmfsr;                         /* MMFSR is write-1-to-clear.*/
+  if (!mm_expected) {
+    semihost_puts("MPU: unexpected MemManage, PC 0x");
+    semihost_puthex(frame[6]);
+    semihost_puts("\r\n");
+    semihost_exit(1);
+  }
+  /* Thumb-2 32-bit encodings start with 0b11101, 0b11110 or 0b11111.*/
+  mm_len = (op >= 0xE800U) ? 4U : 2U;
+  frame[6] += mm_len;
+}
+
+__attribute__((naked)) void MemManage_Handler(void) {
+
+  __asm volatile ("tst    lr, #4              \n\t"
+                  "ite    eq                  \n\t"
+                  "mrseq  r0, msp             \n\t"
+                  "mrsne  r0, psp             \n\t"
+                  "b      demo_memmanage      \n\t");
+}
+
+/* A HardFault means MEMFAULTENA was not set: report instead of hanging.*/
+void HardFault_Handler(void) {
+  semihost_puts("MPU: HardFault, HFSR 0x");
+  semihost_puthex(SCB->HFSR);
+  semihost_puts(", CFSR 0x");
+  semihost_puthex(SCB->CFSR);
+  semihost_puts("\r\n");
+  semihost_exit(1);
+}
+
+static void semihost_putdec(uint32_t v) {
+  char buf[10];
+  unsigned n = 0U;
+
+  do {
+    buf[n++] = (char)('0' + (v % 10U));
+    v /= 10U;
+  } while (v != 0U);
+  while (n > 0U) {
+    (void)semihost_putchar(buf[--n]);
+  }
+}
+
+/* Prints one check line, returns true if the check failed.*/
+static bool mpu_report(const char *what, bool ok) {
+  semihost_puts("MPU ");
+  semihost_puts(what);
+  semihost_puts(ok ? ": OK\r\n" : ": FAILED\r\n");
+  return !ok;
+}
+
+static bool mpu_test_setup(void) {
+  uint32_t dregion, rnr_before, rbar4;
+  bool failed = false;
+
+  dregion = MPU_TYPE_DREGION(MPU->TYPE);
+  semihost_puts("MPU TYPE.DREGION = ");
+  semihost_putdec(dregion);
+  semihost_puts(" regions, SEPARATE = ");
+  semihost_putdec(MPU->TYPE & MPU_TYPE_SEPARATED);
+  semihost_puts("\r\n");
+  if (mpu_report("has regions above 12", dregion > MPU_TEST_RO_REGION)) {
+    return true;
+  }
+
+  /* As ArduPilot will: own MAIR setup with the port's attribute layout.*/
+  mpuDisable();
+  MPU->MAIR[0] = PORT_MPU_MAIR0_INIT;
+  MPU->MAIR[1] = PORT_MPU_MAIR1_INIT;
+  failed |= mpu_report("MAIR0 attribute 2 is non-cacheable",
+                       ((MPU->MAIR[0] >> 16) & 0xFFU) ==
+                       (MPU_MAIR_MEM_OUTER_NC | MPU_MAIR_MEM_INNER_NC));
+
+  /* Region 12 read back through RNR/RBAR/RLAR, region 4 must not change.*/
+  MPU->RNR = 4U;
+  rbar4 = MPU->RBAR;
+  mpu_nc_rbar = MPU_RBAR_BASE((uint32_t)mpu_nc_buf) | MPU_RBAR_SH_OUTER |
+                MPU_RBAR_AP_RW_RW | MPU_RBAR_XN;
+  mpu_nc_rlar = MPU_RLAR_LIMIT((uint32_t)mpu_nc_buf + sizeof (mpu_nc_buf) -
+                               32U) |
+                MPU_RLAR_ATTRINDX(MPU_TEST_ATTR_NC) | MPU_RLAR_ENABLE;
+  mpuConfigureRegion(MPU_TEST_NC_REGION, mpu_nc_rbar, mpu_nc_rlar);
+  rnr_before = MPU->RNR;
+  failed |= mpu_report("region 12 RNR/RBAR/RLAR read back",
+                       (rnr_before == MPU_TEST_NC_REGION) &&
+                       (MPU->RBAR == mpu_nc_rbar) &&
+                       (MPU->RLAR == mpu_nc_rlar));
+  MPU->RNR = 4U;
+  failed |= mpu_report("region 12 does not alias region 4",
+                       MPU->RBAR == rbar4);
+
+  /* Region 13: privileged read-only, execute-never (AP 0b10, XN).*/
+  mpu_ro_rbar = MPU_RBAR_BASE((uint32_t)mpu_ro_buf) | MPU_RBAR_SH_NO |
+                MPU_RBAR_AP_RO_NA | MPU_RBAR_XN;
+  mpu_ro_rlar = MPU_RLAR_LIMIT((uint32_t)mpu_ro_buf + sizeof (mpu_ro_buf) -
+                               32U) |
+                MPU_RLAR_ATTRINDX(0U) | MPU_RLAR_ENABLE;
+  mpuConfigureRegion(MPU_TEST_RO_REGION, mpu_ro_rbar, mpu_ro_rlar);
+
+  for (unsigned i = 0U; i < sizeof (mpu_ro_buf); i++) {
+    mpu_ro_buf[i] = 0xA5U;
+  }
+  mpuEnable(MPU_CTRL_PRIVDEFENA);
+  failed |= mpu_report("mpuEnable: CTRL = ENABLE | PRIVDEFENA, MEMFAULTENA set",
+                       (MPU->CTRL == (MPU_CTRL_ENABLE | MPU_CTRL_PRIVDEFENA)) &&
+                       ((SCB->SHCSR & SCB_SHCSR_MEMFAULTENA_Msk) != 0U));
+  mpu_ready = true;
+  return failed;
+}
+
+/* One store to the read-only buffer, 16-bit or 32-bit encoding, expecting a
+   MemManage that is skipped; returns true on failure.*/
+static bool mpu_ro_write(bool wide) {
+  uint32_t hits = mm_hits, done, hfsr = SCB->HFSR;
+  const uint32_t value = 0x11223344U;
+  bool ok;
+
+  mm_expected = true;
+  if (wide) {
+    __asm volatile ("movs   %0, #0              \n\t"
+                    "str.w  %1, [%2]            \n\t"
+                    "movs   %0, #1              \n\t"
+                    : "=&l" (done) : "r" (value), "r" (mpu_ro_buf)
+                    : "memory", "cc");
+  }
+  else {
+    __asm volatile ("movs   %0, #0              \n\t"
+                    "str    %1, [%2]            \n\t"
+                    "movs   %0, #1              \n\t"
+                    : "=&l" (done) : "l" (value), "l" (mpu_ro_buf)
+                    : "memory", "cc");
+  }
+  mm_expected = false;
+
+  ok = (mm_hits == hits + 1U) && (done == 1U) && (hfsr == 0U) &&
+       (SCB->HFSR == 0U) && (mm_len == (wide ? 4U : 2U)) &&
+       (mm_mmfsr == MPU_TEST_MMFSR) && (mm_mmfar == (uint32_t)mpu_ro_buf) &&
+       (*(volatile uint32_t *)mpu_ro_buf == 0xA5A5A5A5U);
+  semihost_puts("MPU   MMFSR 0x");
+  semihost_puthex(mm_mmfsr);
+  semihost_puts(", MMFAR 0x");
+  semihost_puthex(mm_mmfar);
+  semihost_puts(", skipped ");
+  semihost_putdec(mm_len);
+  semihost_puts(" bytes\r\n");
+  return mpu_report(wide ? "RO write (str.w) raises MemManage, is skipped"
+                         : "RO write (str) raises MemManage, is skipped", ok);
+}
+
+static bool mpu_test_checks(void) {
+  volatile uint8_t *nc = mpu_nc_buf;
+  volatile uint8_t *ro = mpu_ro_buf;
+  bool failed = false, ok = true;
+
+  if (!mpu_ready) {
+    return true;
+  }
+
+  MPU->RNR = MPU_TEST_NC_REGION;
+  ok = (MPU->RBAR == mpu_nc_rbar) && (MPU->RLAR == mpu_nc_rlar);
+  MPU->RNR = MPU_TEST_RO_REGION;
+  ok = ok && (MPU->RBAR == mpu_ro_rbar) && (MPU->RLAR == mpu_ro_rlar) &&
+       (MPU->CTRL == (MPU_CTRL_ENABLE | MPU_CTRL_PRIVDEFENA));
+  failed |= mpu_report("regions 12, 13 and CTRL unchanged after the suites",
+                       ok && (mm_hits == 0U));
+
+  ok = true;
+  for (unsigned i = 0U; i < sizeof (mpu_nc_buf); i++) {
+    nc[i] = (uint8_t)(i ^ 0x5AU);
+  }
+  for (unsigned i = 0U; i < sizeof (mpu_nc_buf); i++) {
+    ok = ok && (nc[i] == (uint8_t)(i ^ 0x5AU));
+  }
+  failed |= mpu_report("non-cacheable buffer read/write", ok);
+  failed |= mpu_report("read-only buffer readable", ro[0] == 0xA5U);
+
+  failed |= mpu_ro_write(false);
+  failed |= mpu_ro_write(true);
+
+  mpuDisable();
+  failed |= mpu_report("mpuDisable: CTRL = 0, MEMFAULTENA clear",
+                       (MPU->CTRL == 0U) &&
+                       ((SCB->SHCSR & SCB_SHCSR_MEMFAULTENA_Msk) == 0U));
+  ro[0] = 0x5AU;
+  failed |= mpu_report("write to the buffer works with the MPU disabled",
+                       (ro[0] == 0x5AU) && (mm_hits == 2U));
+  return failed;
+}
+#else
+static bool mpu_test_setup(void) {
+  semihost_puts("MPU test: skipped (port has no mpu_v8m.h)\r\n");
+  return false;
+}
+
+static bool mpu_test_checks(void) {
+  return false;
+}
+#endif
+
 int main(void) {
   bool failed;
   uint32_t fpdscr;
@@ -196,7 +428,10 @@ int main(void) {
   semihost_puts(((fpdscr >> 16) & 7U) == 4U ? " (LTPSIZE 4: OK)\r\n"
                                               : " (LTPSIZE not 4: WRONG)\r\n");
 
-  failed = test_execute_putchar(semihost_putchar, &rt_test_suite);
+  /* MPU regions stay active during the test suites.*/
+  failed = mpu_test_setup();
+
+  failed |= test_execute_putchar(semihost_putchar, &rt_test_suite);
   failed |= test_execute_putchar(semihost_putchar, &oslib_test_suite);
 
   if (fpu_context_test()) {
@@ -207,9 +442,12 @@ int main(void) {
     semihost_puts("FPU context test: OK\r\n");
   }
 
-#if (PORT_ENABLE_THREAD_PSPLIM == FALSE) && (CH_DBG_ENABLE_STACK_CHECK == TRUE)
+#if defined(PORT_ENABLE_THREAD_PSPLIM) && (PORT_ENABLE_THREAD_PSPLIM == FALSE) && \
+    (CH_DBG_ENABLE_STACK_CHECK == TRUE)
   failed |= stack_overflow_test();
 #endif
+
+  failed |= mpu_test_checks();
 
   semihost_puts(failed ? "RESULT: FAIL\r\n" : "RESULT: PASS\r\n");
   semihost_exit(failed ? 1 : 0);

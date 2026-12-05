@@ -24,8 +24,8 @@
 #define CORTEX_HAS_FPU          1
 #define CORTEX_PRIORITY_BITS    3U
 #define CORTEX_NUM_VECTORS      96
-#define CORTEX_MPU_REGIONS      8
-#define CORTEX_MPU_S_REGIONS    8
+#define CORTEX_MPU_REGIONS      16
+#define CORTEX_MPU_S_REGIONS    16
 
 #if !defined(_FROM_ASM_)
 #include "an547.h"
