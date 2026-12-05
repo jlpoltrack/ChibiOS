@@ -642,6 +642,26 @@ void dma3ChannelSuspend(const stm32_dma3_channel_t *dmachp) {
 }
 
 /**
+ * @brief   DMA3 channel suspend with notification.
+ * @details The channel callback is invoked with @p STM32_DMA3_CSR_SUSPF
+ *          set once the channel is suspended, the channel must have been
+ *          allocated with a callback.
+ * @note    This function can be invoked in both ISR or thread context.
+ *
+ * @param[in] dmachp    pointer to a @p stm32_dma3_channel_t structure
+ *
+ * @special
+ */
+__STATIC_FORCEINLINE
+void dma3ChannelSuspendNotify(const stm32_dma3_channel_t *dmachp) {
+  DMA_Channel_TypeDef *chp = dmachp->channel;
+
+  /* EN is written as zero, see dma3ChannelSuspend().*/
+  chp->CCR = (chp->CCR & ~STM32_DMA3_CCR_EN) |
+             STM32_DMA3_CCR_SUSP | STM32_DMA3_CCR_SUSPIE;
+}
+
+/**
  * @brief   DMA3 channel wait for idle state.
  * @note    This function can be invoked in both ISR or thread context.
  *
@@ -742,6 +762,33 @@ __STATIC_FORCEINLINE
 size_t dma3ChannelGetTransactionSize(const stm32_dma3_channel_t *dmachp) {
 
   return (size_t)(dmachp->channel->CBR1 & STM32_DMA3_CBR1_BNDT_MASK);
+}
+
+/**
+ * @brief   Get the size not yet written to the destination.
+ * @details Unlike @p dma3ChannelGetTransactionSize() the data still in
+ *          the channel FIFO is included, a channel reset discards it.
+ * @note    The channel is meant to be suspended or idle. The result is
+ *          only valid for transfers without padding or truncation.
+ * @note    This function can be invoked in both ISR or thread context.
+ *
+ * @param[in] dmachp    pointer to a @p stm32_dma3_channel_t structure
+ * @return              Value of the @p BR1.BNDT field plus the FIFO
+ *                      level, in bytes.
+ *
+ * @api
+ */
+__STATIC_FORCEINLINE
+size_t dma3ChannelGetPendingSize(const stm32_dma3_channel_t *dmachp) {
+  DMA_Channel_TypeDef *chp = dmachp->channel;
+  uint32_t fifol, ddw;
+
+  /* FIFOL counts beats of the destination data width.*/
+  fifol = (chp->CSR & STM32_DMA3_CSR_FIFOL_MASK) >> STM32_DMA3_CSR_FIFOL_POS;
+  ddw   = (chp->CTR1 & STM32_DMA3_CTR1_DDW_LOG2_MASK) >>
+          STM32_DMA3_CTR1_DDW_LOG2_POS;
+
+  return (size_t)((chp->CBR1 & STM32_DMA3_CBR1_BNDT_MASK) + (fifol << ddw));
 }
 
 #endif /* STM32_DMA3_H */
