@@ -140,7 +140,9 @@ __attribute__((weak))
 /*lint -save -e9075 [8.4] All symbols are invoked from asm context.*/
 void __cpu_init(void) {
 
-#if CORTEX_MODEL == 7
+#if (CORTEX_MODEL == 7) || (CORTEX_MODEL == 55)
+  /* The CMSIS functions invalidate the caches before enabling them, their
+     content is unknown at power-up (PM0273 6.5.12).*/
   SCB_EnableICache();
   SCB_EnableDCache();
 #endif
@@ -260,7 +262,7 @@ void __init_ram_areas(void) {
     rap++;
   }
   while (rap < &ram_areas[CRT0_AREAS_NUMBER]);
-#if CORTEX_MODEL == 7
+#if (CORTEX_MODEL == 7) || (CORTEX_MODEL == 55)
   /* PM0253 - 4.8.7 Cache maintenance design hints and tips - required
      for self-modifying code.*/
   SCB_CleanDCache();
