@@ -47,6 +47,7 @@
 #define SCB_CPACR                           0xE000ED88
 #define SCB_FPCCR                           0xE000EF34
 #define SCB_FPDSCR                          0xE000EF3C
+#define MEMSYSCTL_ITCMCR                    0xE001E010
 
 /*===========================================================================*/
 /* Module pre-compile time settings.                                         */
@@ -87,6 +88,15 @@
  */
 #if !defined(CRT0_FPDSCR_INIT) || defined(__DOXYGEN__)
 #define CRT0_FPDSCR_INIT                    0
+#endif
+
+/**
+ * @brief   Enables the ITCM and DTCM before the first stack access.
+ * @note    Cortex-M55/M85 only (ITCMCR/DTCMCR), for stacks placed in TCM:
+ *          the EN reset value comes from a SoC pin (PM0273 6.8.5).
+ */
+#if !defined(CRT0_TCM_ENABLE) || defined(__DOXYGEN__)
+#define CRT0_TCM_ENABLE                     FALSE
 #endif
 
 /**
@@ -212,6 +222,20 @@
 _crt0_entry:
                 /* Interrupts are globally masked initially.*/
                 cpsid   i
+
+#if CRT0_TCM_ENABLE == TRUE
+                /* ITCMCR.EN and DTCMCR.EN set, no stack is used before.*/
+                movw    r1, #MEMSYSCTL_ITCMCR & 0xFFFF
+                movt    r1, #MEMSYSCTL_ITCMCR >> 16
+                ldr     r0, [r1]
+                orr     r0, r0, #1
+                str     r0, [r1]
+                ldr     r0, [r1, #4]
+                orr     r0, r0, #1
+                str     r0, [r1, #4]
+                dsb
+                isb
+#endif
 
 #if CRT0_FORCE_MSP_INIT == TRUE
                 /* MSP stack pointers initialization.*/

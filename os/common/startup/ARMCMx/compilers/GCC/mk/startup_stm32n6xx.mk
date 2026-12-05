@@ -16,6 +16,9 @@ STARTUPLD  = $(CHIBIOS)/os/common/startup/ARMCMx/compilers/GCC/ld
 # Armv8.1-M: FPSCR/FPDSCR must start with LTPSIZE=4 (crt0 default is 0).
 DADEFS += -DCRT0_FPDSCR_INIT=0x00040000
 
+# TCM enable at reset is not documented for the N6: enable it before any stack use.
+DADEFS += -DCRT0_TCM_ENABLE=1
+
 # Shared variables
 ALLXASMSRC += $(STARTUPASM)
 ALLCSRC    += $(STARTUPSRC)
