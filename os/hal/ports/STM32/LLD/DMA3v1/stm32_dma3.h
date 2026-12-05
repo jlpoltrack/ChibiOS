@@ -63,7 +63,7 @@
                                          DMA_CFCR_TCF)
 
 #define STM32_DMA3_CSR_FIFOL_POS        DMA_CSR_FIFOL_Pos
-#define STM32_DMA3_CSR_FIFOL_MASK       (0x7FU << STM32_DMA3_CSR_FIFOL_POS)
+#define STM32_DMA3_CSR_FIFOL_MASK       (0xFFU << STM32_DMA3_CSR_FIFOL_POS)
 #define STM32_DMA3_CSR_FIFOL(n)         ((n) << STM32_DMA3_CSR_FIFOL_POS)
 #define STM32_DMA3_CSR_TOF              DMA_CSR_TOF
 #define STM32_DMA3_CSR_SUSPF             DMA_CSR_SUSPF
@@ -634,8 +634,11 @@ void dma3ChannelReset(const stm32_dma3_channel_t *dmachp) {
  */
 __STATIC_FORCEINLINE
 void dma3ChannelSuspend(const stm32_dma3_channel_t *dmachp) {
+  DMA_Channel_TypeDef *chp = dmachp->channel;
 
-  dmachp->channel->CCR |= STM32_DMA3_CCR_SUSP;
+  /* EN is written as zero, which is ignored: writing back a one would
+     enable again a channel completed after the read.*/
+  chp->CCR = (chp->CCR & ~STM32_DMA3_CCR_EN) | STM32_DMA3_CCR_SUSP;
 }
 
 /**
