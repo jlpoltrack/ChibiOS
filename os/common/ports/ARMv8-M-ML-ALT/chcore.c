@@ -120,6 +120,8 @@ uint64_t __port_schedule_next(void) {
     thread_t *otp, *ntp;
 
     otp = chThdGetSelfX();
+    /* Preempted thread: its exception frame is already on PSP.*/
+    __port_check_stack(__get_PSP(), otp);
     ntp = chSchSelectFirst();
 
     __trace_switch(ntp, otp);
@@ -147,6 +149,11 @@ void port_init(os_instance_t *oip) {
 
   /* Starting in a known IRQ configuration.*/
   port_suspend();
+
+#if PORT_ENABLE_THREAD_PSPLIM == FALSE
+  /* The main thread gets no hardware limit either (crt0 sets one).*/
+  __set_PSPLIM(0U);
+#endif
 
 #if CORTEX_USE_FPU == TRUE
   {

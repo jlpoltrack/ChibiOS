@@ -209,6 +209,18 @@
 #endif
 
 /**
+ * @brief   Per-thread hardware stack limit (PSPLIM).
+ * @details TRUE: a thread overflowing its working area takes a UsageFault.
+ *          FALSE: thread PSPLIM is zero (no limit); with
+ *          @p CH_DBG_ENABLE_STACK_CHECK a software check at every context
+ *          switch calls @p CH_CFG_STACK_OVERFLOW_HOOK instead, as on ARMv7-M.
+ * @note    Backport addition, not in upstream ChibiOS.
+ */
+#if !defined(PORT_ENABLE_THREAD_PSPLIM) || defined(__DOXYGEN__)
+#define PORT_ENABLE_THREAD_PSPLIM       TRUE
+#endif
+
+/**
  * @brief   NVIC PRIGROUP initialization expression.
  * @details The default assigns all available priority bits as preemption
  *          priority with no sub-priority.
@@ -927,8 +939,13 @@ struct port_context {
 /**
  * @brief   Initialization of stack check part of thread context.
  */
+#if PORT_ENABLE_THREAD_PSPLIM == TRUE
 #define __PORT_SETUP_CONTEXT_SPLIM(tp, wbase)                               \
     (tp)->ctx.regs.splim = (uint32_t)(wbase)
+#else
+#define __PORT_SETUP_CONTEXT_SPLIM(tp, wbase)                               \
+    (tp)->ctx.regs.splim = 0U
+#endif
 
 /**
  * @brief   Initialization of FPU part of thread context.
@@ -1147,7 +1164,25 @@ struct port_context {
  */
 /*lint -e438 -e529 -e586 [4.3, 2.2] The keyword is required, parameters are
   referenced by the final asm and are used.*/
+#if ((PORT_ENABLE_THREAD_PSPLIM == FALSE) &&                                \
+     (CH_DBG_ENABLE_STACK_CHECK == TRUE)) || defined(__DOXYGEN__)
+#if !defined(CH_CFG_STACK_OVERFLOW_HOOK)
+#define CH_CFG_STACK_OVERFLOW_HOOK(tp) chSysHalt("stack overflow")
+#endif
+/* Software stack check, sp is the lowest address the outgoing thread's
+   saved context occupies.*/
+#define __port_check_stack(sp, otp) do {                                    \
+  if ((stkalign_t *)(void *)(sp) < (otp)->wabase) {                         \
+    CH_CFG_STACK_OVERFLOW_HOOK(otp);                                        \
+  }                                                                         \
+} while (false)
+#else
+#define __port_check_stack(sp, otp) do {} while (false)
+#endif
+
 #define port_switch(ntp, otp) do {                                          \
+  __port_check_stack((uint8_t *)__get_PSP() - sizeof (struct port_extctx),  \
+                     (otp));                                                \
   register thread_t *_ntp asm ("r0") = (ntp);                               \
   register thread_t *_otp asm ("r1") = (otp);                               \
   asm volatile ("svc     #0" : : "r" (_otp), "r" (_ntp) : "memory");        \
