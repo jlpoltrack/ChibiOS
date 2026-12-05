@@ -638,6 +638,16 @@
 #error "unknown ARMv8-M core variant"
 #endif
 
+/**
+ * @brief   FPSCR/FPDSCR initialization value.
+ * @note    Armv8.1-M needs LTPSIZE=4 (no tail predication); zero is invalid.
+ */
+#if (CORTEX_MODEL == 55) || defined(__DOXYGEN__)
+#define PORT_FPDSCR_INIT                0x00040000U
+#else
+#define PORT_FPDSCR_INIT                0U
+#endif
+
 #if (PORT_KERNEL_MODE == PORT_KERNEL_MODE_NORMAL) || defined (__DOXYGEN__)
 /**
  * @brief   Port-specific information string.
@@ -1067,6 +1077,13 @@ struct port_context {
 #define PORT_WA_SIZE(n)     ((size_t)PORT_WA_CTX_SIZE +                     \
                              (size_t)(n) +                                  \
                              (size_t)PORT_INT_REQUIRED_STACK)
+
+/**
+ * @brief   Static working area allocation.
+ * @note    Backport: RT 7.0.6 needs this macro (upstream RT 8 dropped it).
+ */
+#define PORT_WORKING_AREA(s, n)                                             \
+  ALIGNED_VAR(32) stkalign_t s[THD_WORKING_AREA_SIZE(n) / sizeof (stkalign_t)]
 
 /**
  * @brief   IRQ prologue code.

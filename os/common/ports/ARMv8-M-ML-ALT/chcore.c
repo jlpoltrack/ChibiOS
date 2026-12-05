@@ -154,8 +154,8 @@ void port_init(os_instance_t *oip) {
 
     /* Making sure to use the correct settings for FPU-related exception
        handling, better do not rely on startup settings.*/
-    FPU->FPDSCR = 0U;
-    __set_FPSCR(0U);
+    FPU->FPDSCR = PORT_FPDSCR_INIT;
+    __set_FPSCR(PORT_FPDSCR_INIT);
 #if PORT_USE_FPU_FAST_SWITCHING == 0
     /* No lazy context saving, always long exception context.*/
     control = CONTROL_FPCA_Msk | CONTROL_SPSEL_Msk;
