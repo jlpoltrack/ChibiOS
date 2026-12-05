@@ -1133,11 +1133,17 @@ struct port_context {
  * @note    @p id can be a function name or a vector number depending on the
  *          port implementation.
  */
+/* Backport addition: extra handler attributes, e.g. ArduPilot places IRQ
+   handlers in fast RAM (as in its ARMv7-M port).*/
+#ifndef PORT_IRQ_ATTRIBUTES
+#define PORT_IRQ_ATTRIBUTES
+#endif
+
 #ifdef __cplusplus
-  #define PORT_IRQ_HANDLER(id) extern "C" void id(void)
+  #define PORT_IRQ_HANDLER(id) extern "C" PORT_IRQ_ATTRIBUTES void id(void)
 
 #else
-  #define PORT_IRQ_HANDLER(id) void id(void)
+  #define PORT_IRQ_HANDLER(id) PORT_IRQ_ATTRIBUTES void id(void)
 #endif
 
 /**

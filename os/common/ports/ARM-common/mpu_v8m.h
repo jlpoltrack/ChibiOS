@@ -153,14 +153,14 @@
 #define MPU_REGION_5                        5U
 #define MPU_REGION_6                        6U
 #define MPU_REGION_7                        7U
-#define MPU_REGION_8                        7U
-#define MPU_REGION_9                        7U
-#define MPU_REGION_10                       7U
-#define MPU_REGION_11                       7U
-#define MPU_REGION_12                       7U
-#define MPU_REGION_13                       7U
-#define MPU_REGION_14                       7U
-#define MPU_REGION_15                       7U
+#define MPU_REGION_8                        8U
+#define MPU_REGION_9                        9U
+#define MPU_REGION_10                       10U
+#define MPU_REGION_11                       11U
+#define MPU_REGION_12                       12U
+#define MPU_REGION_13                       13U
+#define MPU_REGION_14                       14U
+#define MPU_REGION_15                       15U
 /** @} */
 
 /*===========================================================================*/
@@ -190,6 +190,9 @@
  */
 #define mpuEnable(ctrl) {                                                   \
   MPU->CTRL = ((uint32_t)ctrl) | MPU_CTRL_ENABLE;                           \
+  SCB->SHCSR |= SCB_SHCSR_MEMFAULTENA_Msk;                                  \
+  __DSB();                                                                  \
+  __ISB();                                                                  \
 }
 
 /**
@@ -199,7 +202,11 @@
  * @api
  */
 #define mpuDisable() {                                                      \
+  __DMB();                                                                  \
   SCB->SHCSR &= ~SCB_SHCSR_MEMFAULTENA_Msk;                                 \
+  MPU->CTRL = 0U;                                                           \
+  __DSB();                                                                  \
+  __ISB();                                                                  \
 }
 
 /**
