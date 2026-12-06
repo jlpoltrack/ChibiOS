@@ -22,6 +22,9 @@
 #include "ch_test.h"
 #include "rt_test_root.h"
 #include "oslib_test_root.h"
+#if defined(__ARM_FEATURE_MVE)
+#include "mve_test.h"
+#endif
 
 #if !defined(SYSTEM_CLOCK)
 #define SYSTEM_CLOCK 32000000U
@@ -36,6 +39,9 @@ CH_IRQ_HANDLER(SysTick_Handler) {
 
   CH_IRQ_PROLOGUE();
 
+#if defined(__ARM_FEATURE_MVE)
+  mve_test_tick();
+#endif
   chSysLockFromISR();
   chSysTimerHandlerI();
   chSysUnlockFromISR();
@@ -75,6 +81,19 @@ static void semihost_puts(const char *s) {
 static void semihost_puthex(uint32_t v) {
   for (int i = 28; i >= 0; i -= 4) {
     (void)semihost_putchar("0123456789ABCDEF"[(v >> i) & 0xFU]);
+  }
+}
+
+static void semihost_putdec(uint32_t v) {
+  char buf[10];
+  unsigned n = 0U;
+
+  do {
+    buf[n++] = (char)('0' + (v % 10U));
+    v /= 10U;
+  } while (v != 0U);
+  while (n > 0U) {
+    (void)semihost_putchar(buf[--n]);
   }
 }
 
@@ -238,19 +257,6 @@ void HardFault_Handler(void) {
   semihost_puthex(SCB->CFSR);
   semihost_puts("\r\n");
   semihost_exit(1);
-}
-
-static void semihost_putdec(uint32_t v) {
-  char buf[10];
-  unsigned n = 0U;
-
-  do {
-    buf[n++] = (char)('0' + (v % 10U));
-    v /= 10U;
-  } while (v != 0U);
-  while (n > 0U) {
-    (void)semihost_putchar(buf[--n]);
-  }
 }
 
 /* Prints one check line, returns true if the check failed.*/
@@ -441,6 +447,10 @@ int main(void) {
   else {
     semihost_puts("FPU context test: OK\r\n");
   }
+
+#if defined(__ARM_FEATURE_MVE)
+  failed |= mve_context_test(semihost_puts, semihost_puthex, semihost_putdec);
+#endif
 
 #if defined(PORT_ENABLE_THREAD_PSPLIM) && (PORT_ENABLE_THREAD_PSPLIM == FALSE) && \
     (CH_DBG_ENABLE_STACK_CHECK == TRUE)

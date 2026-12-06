@@ -35,7 +35,7 @@ ifeq ($(USE_EXCEPTIONS_STACKSIZE),)
   USE_EXCEPTIONS_STACKSIZE = 0x800
 endif
 
-# Hard float, no -mfpu: the FPU comes from -mcpu. MVE off for now.
+# Hard float, no -mfpu: the FPU comes from -mcpu. MVE off unless MVE=yes.
 ifeq ($(USE_FPU),)
   USE_FPU = hard
 endif
@@ -44,7 +44,13 @@ ifeq ($(USE_FPU_OPT),)
 endif
 
 PROJECT = ch
-MCU  = cortex-m55+nomve
+# MVE=yes: build everything with Helium and add the MVE context-switch test.
+MVE ?= no
+ifeq ($(MVE),yes)
+  MCU  = cortex-m55
+else
+  MCU  = cortex-m55+nomve
+endif
 
 CHIBIOS  := ../../..
 CONFDIR  := ./cfg
@@ -80,6 +86,10 @@ CSRC = $(ALLCSRC) $(TESTSRC) main.c
 CPPSRC = $(ALLCPPSRC)
 ASMSRC = $(ALLASMSRC)
 ASMXSRC = $(ALLXASMSRC)
+ifeq ($(MVE),yes)
+  CSRC += mve_test.c
+  ASMXSRC += mve_test_asm.S
+endif
 
 INCDIR = $(CONFDIR) $(ALLINC) $(TESTINC)
 
