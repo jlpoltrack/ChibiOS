@@ -69,6 +69,11 @@
 
 #define I2C_MAX_XFR_BYTES   (I2C_CR2_NBYTES >> I2C_CR2_NBYTES_Pos)
 
+/* Registry switch for the spurious BERR erratum (STM32N6 ES0620 ES_8).*/
+#if !defined(STM32_I2C_HAS_SPURIOUS_BERR)
+#define STM32_I2C_HAS_SPURIOUS_BERR         FALSE
+#endif
+
 /*===========================================================================*/
 /* Driver exported variables.                                                */
 /*===========================================================================*/
@@ -1168,6 +1173,26 @@ static bool i2c_lld_check_isr_limit(I2CDriver *i2cp) {
     return false;
 }
 
+#if (STM32_I2C_HAS_SPURIOUS_BERR == TRUE) || defined(__DOXYGEN__)
+/**
+ * @brief   Drops BERR in controller mode (ES0620 ES_8: spurious, just clear).
+ * @details A real bus error is then left to the caller's timeout.
+ *
+ * @notapi
+ */
+static uint32_t i2c_lld_filter_berr(I2CDriver *i2cp, uint32_t isr) {
+
+#if I2C_ENABLE_SLAVE_MODE == TRUE
+  if (!i2cp->is_master) {
+    return isr;
+  }
+#else
+  (void)i2cp;
+#endif
+  return isr & ~I2C_ISR_BERR;
+}
+#endif /* STM32_I2C_HAS_SPURIOUS_BERR == TRUE */
+
 #if (STM32_I2C_SINGLE_IRQ == TRUE) || defined(__DOXYGEN__)
 /**
  * @brief   I2C events interrupt handler.
@@ -1183,6 +1208,10 @@ void i2c_lld_serve_global_interrupt(I2CDriver *i2cp) {
 
   /* Clearing all IRQ bits.*/
   i2cp->i2c->ICR = isr;
+
+#if STM32_I2C_HAS_SPURIOUS_BERR == TRUE
+  isr = i2c_lld_filter_berr(i2cp, isr);
+#endif
 
   if ((isr & I2C_ERROR_MASK) != 0U) {
     i2c_lld_serve_errors(i2cp, isr);
@@ -1225,6 +1254,13 @@ void i2c_lld_serve_er_interrupt(I2CDriver *i2cp) {
 
   /* Clearing error IRQ bits.*/
   i2cp->i2c->ICR = isr & I2C_ERROR_MASK;
+
+#if STM32_I2C_HAS_SPURIOUS_BERR == TRUE
+  isr = i2c_lld_filter_berr(i2cp, isr);
+  if ((isr & I2C_ERROR_MASK) == 0U) {
+    return;
+  }
+#endif
 
   i2c_lld_serve_errors(i2cp, isr);
 }

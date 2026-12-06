@@ -95,6 +95,8 @@
 
 /* I2C attributes.*/
 #define STM32_I2C_SINGLE_IRQ                FALSE
+/* ES0620 ES_8: spurious BERR in controller mode.*/
+#define STM32_I2C_HAS_SPURIOUS_BERR         TRUE
 #define STM32_HAS_I2C1                      TRUE
 #define STM32_HAS_I2C2                      TRUE
 #define STM32_HAS_I2C3                      TRUE
