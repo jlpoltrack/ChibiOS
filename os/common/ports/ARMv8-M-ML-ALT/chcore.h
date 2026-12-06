@@ -952,8 +952,12 @@ struct port_context {
  * @note    The value of FPDSCR is used, it is meant to be the default.
  */
 #if (CORTEX_USE_FPU == TRUE) || defined(__DOXYGEN__)
-  #define __PORT_SETUP_CONTEXT_FPU(tp)                                      \
-    (tp)->ctx.sp->fpscr               = FPU->FPDSCR
+  /* The word after FPSCR is VPR on cores with MVE (PM0273 Figure 18), it
+     must not start a thread inside a VPT block.*/
+  #define __PORT_SETUP_CONTEXT_FPU(tp) do {                                 \
+    (tp)->ctx.sp->fpscr               = FPU->FPDSCR;                        \
+    (tp)->ctx.sp->reserved            = 0U;                                 \
+  } while (false)
 #else
   #define __PORT_SETUP_CONTEXT_FPU(tp)
 #endif
