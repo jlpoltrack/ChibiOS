@@ -48,6 +48,18 @@
 #define XSPI_ABORT_TIME                     1000U
 
 /**
+ * @brief   Register reads per wait in the polled exchange, about 10 ms or
+ *          more at the AHB5 clock.
+ */
+#define XSPI_POLL_LIMIT                     1000000U
+
+/**
+ * @brief   Register reads the polled exchange waits for BUSY to clear by
+ *          itself before it aborts the operation in progress.
+ */
+#define XSPI_SYNC_LIMIT                     10000U
+
+/**
  * @brief   CR bits taken from the configuration structure.
  */
 #define XSPI_CR_CFG_MASK                    (XSPI_CR_MSEL | XSPI_CR_NOPREF_AXI | \
@@ -575,6 +587,110 @@ void wspi_lld_receive(WSPIDriver *wspip, const wspi_command_t *cmdp,
   wspip->txbuf = NULL;
   wspip->count = n;
   wspi_lld_setup(wspip, cmdp, XSPI_CR_FMODE_0 | XSPI_CR_FTIE, n);
+}
+
+/**
+ * @brief   Waits with a bounded loop, without OS services.
+ *
+ * @return              true if the flags did not reach the value in time.
+ */
+static bool wspi_lld_poll(volatile uint32_t *reg, uint32_t mask,
+                          uint32_t value, uint32_t limit) {
+  uint32_t i;
+
+  for (i = 0U; i < limit; i++) {
+    if ((*reg & mask) == value) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * @brief   Polled command with an optional data phase, for fault handlers.
+ * @details Uses no interrupts and no OS services. An operation in progress
+ *          is aborted; the driver's idle CR is restored at the end.
+ * @pre     The driver has been started.
+ *
+ * @param[in] wspip     pointer to the @p WSPIDriver object
+ * @param[in] cmdp      pointer to the command descriptor
+ * @param[in] n         number of data bytes, zero if none
+ * @param[in] txbuf     bytes to send, or @p NULL
+ * @param[out] rxbuf    buffer for the received bytes, or @p NULL
+ * @return              The operation status.
+ * @retval false        if the operation succeeded.
+ * @retval true         on a timeout or a transfer error.
+ *
+ * @notapi
+ */
+bool wspi_lld_polled_exchange(WSPIDriver *wspip, const wspi_command_t *cmdp,
+                              size_t n, const uint8_t *txbuf,
+                              uint8_t *rxbuf) {
+  XSPI_TypeDef *xspi = wspip->xspi;
+  volatile uint8_t *dr = (volatile uint8_t *)&xspi->DR;
+  bool err = false;
+  size_t i;
+
+  if ((wspip->config == NULL) || ((n > 0U) && (txbuf == NULL) && (rxbuf == NULL))) {
+    return true;
+  }
+  /* BUSY stays set for a while after a transfer as NCS is released; an
+     operation still running after that is aborted (RM0486 28.4.20).*/
+  if (wspi_lld_poll(&xspi->SR, XSPI_SR_BUSY, 0U, XSPI_SYNC_LIMIT)) {
+    __DSB();
+    xspi->CR |= XSPI_CR_ABORT;
+    if (wspi_lld_poll(&xspi->CR, XSPI_CR_ABORT, 0U, XSPI_POLL_LIMIT) ||
+        wspi_lld_poll(&xspi->SR, XSPI_SR_BUSY, 0U, XSPI_POLL_LIMIT)) {
+      return true;
+    }
+  }
+  xspi->FCR = XSPI_FCR_ALL;
+  xspi->CR  = (wspi_lld_cr(wspip) & ~(XSPI_CR_TEIE | XSPI_CR_TCIE)) |
+              ((rxbuf != NULL) ? XSPI_CR_FMODE_0 : 0U);
+  xspi->DLR = (n > 0U) ? (uint32_t)(n - 1U) : 0U;
+  xspi->TCR = cmdp->dummy | wspip->extra_tcr;
+  xspi->CCR = cmdp->cfg & ~WSPI_CFG_SIOO;
+  xspi->ABR = cmdp->alt;
+  xspi->IR  = cmdp->cmd;
+  if ((cmdp->cfg & WSPI_CFG_ADDR_MODE_MASK) != WSPI_CFG_ADDR_MODE_NONE) {
+    xspi->AR = cmdp->addr;
+  }
+
+  /* Byte by byte through the FIFO, its level tells when there is room or
+     data (RM0486 28.4.10).*/
+  for (i = 0U; (i < n) && !err; i++) {
+    uint32_t j, level = 0U;
+    for (j = 0U; j < XSPI_POLL_LIMIT; j++) {
+      level = (xspi->SR & XSPI_SR_FLEVEL) >> XSPI_SR_FLEVEL_Pos;
+      if ((rxbuf != NULL) ? (level > 0U) : (level < XSPI_FIFO_SIZE)) {
+        break;
+      }
+    }
+    err = (j == XSPI_POLL_LIMIT) || ((xspi->SR & XSPI_SR_TEF) != 0U);
+    if (err) {
+      break;
+    }
+    if (rxbuf != NULL) {
+      rxbuf[i] = *dr;
+    }
+    else {
+      *dr = txbuf[i];
+    }
+  }
+  if (!err) {
+    err = wspi_lld_poll(&xspi->SR, XSPI_SR_TCF, XSPI_SR_TCF, XSPI_POLL_LIMIT) ||
+          ((xspi->SR & XSPI_SR_TEF) != 0U);
+  }
+  if (err) {
+    __DSB();
+    xspi->CR |= XSPI_CR_ABORT;
+    (void)wspi_lld_poll(&xspi->CR, XSPI_CR_ABORT, 0U, XSPI_POLL_LIMIT);
+  }
+  /* FMODE can only change with BUSY = 0.*/
+  (void)wspi_lld_poll(&xspi->SR, XSPI_SR_BUSY, 0U, XSPI_POLL_LIMIT);
+  xspi->FCR = XSPI_FCR_ALL;
+  xspi->CR  = wspi_lld_cr(wspip);
+  return err;
 }
 
 #if (WSPI_SUPPORTS_MEMMAP == TRUE) || defined(__DOXYGEN__)

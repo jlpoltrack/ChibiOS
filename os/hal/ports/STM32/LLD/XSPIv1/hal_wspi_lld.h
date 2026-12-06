@@ -425,6 +425,9 @@ extern "C" {
                      size_t n, const uint8_t *txbuf);
   void wspi_lld_receive(WSPIDriver *wspip, const wspi_command_t *cmdp,
                         size_t n, uint8_t *rxbuf);
+  bool wspi_lld_polled_exchange(WSPIDriver *wspip, const wspi_command_t *cmdp,
+                                size_t n, const uint8_t *txbuf,
+                                uint8_t *rxbuf);
 #if WSPI_SUPPORTS_MEMMAP == TRUE
   void wspi_lld_map_flash(WSPIDriver *wspip,
                           const wspi_command_t *cmdp,
